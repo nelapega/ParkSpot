@@ -109,3 +109,4 @@ android/local.properties
 .flutter-plugins-dependencies
 .packages
 build/
+.vercel
