@@ -1,6 +1,7 @@
 
 import 'package:flutter/material.dart';
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 
 class ParkingDetailPage extends StatelessWidget {
   final String location;
@@ -39,37 +40,26 @@ class ParkingDetailPage extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.all(22),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [
-                    Color(0xFF1976D2),
-                    Color(0xFF1565C0),
-                  ],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.local_parking_rounded,
-                    color: Colors.white,
-                    size: 42,
-                  ),
-                  SizedBox(height: 14),
-                  Text(
-                    'Informasi Ketersediaan',
-                    style: TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
+            FadeSlideIn(
+              child: SoftGradientCard(
+                child: const Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.local_parking_rounded,
+                      color: Colors.white,
+                      size: 42,
                     ),
-                  ),
-                ],
+                    SizedBox(height: 14),
+                    Text(
+                      'Informasi Ketersediaan',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
+                    ),
+                  ],
+                ),
               ),
             ),
 
@@ -175,7 +165,7 @@ class ParkingDetailPage extends StatelessWidget {
                         const Text(
                           'Kapasitas terpakai',
                           style: TextStyle(
-                            color: Colors.blueGrey,
+                            color: AppTheme.muted,
                           ),
                         ),
                         Text(
@@ -191,22 +181,17 @@ class ParkingDetailPage extends StatelessWidget {
                     const SizedBox(height: 14),
                     ClipRRect(
                       borderRadius: BorderRadius.circular(10),
-                      child: LinearProgressIndicator(
-                        value: ratio.clamp(0.0, 1.0),
-                        minHeight: 10,
-                        backgroundColor:
-                            const Color(0xFFE4ECF8),
-                        valueColor:
-                            AlwaysStoppedAnimation<Color>(
-                          statusColor,
-                        ),
+                      child: SoftProgressBar(
+                        value: ratio,
+                        height: 10,
+                        color: statusColor,
                       ),
                     ),
                     const SizedBox(height: 12),
                     Text(
                       '$occupied dari $capacity slot sedang terisi.',
                       style: const TextStyle(
-                        color: Colors.blueGrey,
+                        color: AppTheme.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -221,7 +206,7 @@ class ParkingDetailPage extends StatelessWidget {
               'Informasi ini masih menggunakan data contoh '
               'dan belum diperbarui secara langsung dari database.',
               style: TextStyle(
-                color: Colors.blueGrey,
+                color: AppTheme.muted,
                 fontSize: 12,
                 height: 1.6,
               ),
@@ -256,8 +241,9 @@ class _DetailStatCard extends StatelessWidget {
           children: [
             Icon(icon, color: color, size: 26),
             const SizedBox(height: 12),
-            Text(
-              '$value slot',
+            AnimatedCounter(
+              value: value,
+              suffix: ' slot',
               style: TextStyle(
                 color: color,
                 fontSize: 23,
@@ -268,7 +254,7 @@ class _DetailStatCard extends StatelessWidget {
             Text(
               title,
               style: const TextStyle(
-                color: Colors.blueGrey,
+                color: AppTheme.muted,
                 fontSize: 12,
               ),
             ),

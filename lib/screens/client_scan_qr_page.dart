@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 import '../services/gps_location_service.dart';
 import '../constants/parking_location_config.dart';
 import '../services/parking_transaction_service.dart';
@@ -15,99 +16,109 @@ class ClientScanQRPage extends StatelessWidget {
       child: Column(
         children: [
           const SizedBox(height: 20),
-          Container(
-            width: 190,
-            height: 190,
-            decoration: BoxDecoration(
-              color: const Color(0xFFE3EDFF),
-              borderRadius: BorderRadius.circular(28),
-            ),
-            child: const Icon(
-              Icons.qr_code_scanner_rounded,
-              size: 105,
-              color: AppTheme.primaryBlue,
-            ),
+          FadeSlideIn(
+            child: const _PulsingScanIcon(),
           ),
           const SizedBox(height: 25),
-          const Text(
-            'Scan QR Parkir',
-            style: TextStyle(
-              color: AppTheme.darkBlue,
-              fontWeight: FontWeight.w700,
-              fontSize: 24,
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 100),
+            child: const Text(
+              'Scan QR Parkir',
+              style: TextStyle(
+                color: AppTheme.darkBlue,
+                fontWeight: FontWeight.w700,
+                fontSize: 24,
+              ),
             ),
           ),
           const SizedBox(height: 10),
-          const Text(
-            'Pindai kode QR di area parkir ICT atau PU '
-            'untuk mencatat kendaraan masuk dan keluar.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: Colors.blueGrey, height: 1.6, fontSize: 13),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 150),
+            child: const Text(
+              'Pindai kode QR di area parkir ICT atau PU '
+              'untuk mencatat kendaraan masuk dan keluar.',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: AppTheme.muted,
+                height: 1.6,
+                fontSize: 13,
+              ),
+            ),
           ),
 
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFE8F1FF),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.location_on_rounded,
-                  color: AppTheme.primaryBlue,
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Text(
-                        'Validasi Lokasi GPS',
-                        style: TextStyle(
-                          color: AppTheme.darkBlue,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 13,
-                        ),
-                      ),
-                      const SizedBox(height: 5),
-                      Text(
-                        'Pemindaian QR hanya dapat dilakukan '
-                        'dalam radius ${ParkingLocationConfig.radiusInMeters.toStringAsFixed(0)} meter '
-                        'dari lokasi parkir ICT atau PU.',
-                        style: const TextStyle(
-                          color: Colors.blueGrey,
-                          fontSize: 12,
-                          height: 1.5,
-                        ),
-                      ),
-                    ],
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 220),
+            child: Container(
+              width: double.infinity,
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppTheme.softBlue,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(color: AppTheme.border),
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.location_on_rounded,
+                    color: AppTheme.primaryBlue,
                   ),
-                ),
-              ],
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Validasi Lokasi GPS',
+                          style: TextStyle(
+                            color: AppTheme.darkBlue,
+                            fontWeight: FontWeight.w700,
+                            fontSize: 13,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          'Pemindaian QR hanya dapat dilakukan '
+                          'dalam radius ${ParkingLocationConfig.radiusInMeters.toStringAsFixed(0)} meter '
+                          'dari lokasi parkir ICT atau PU.',
+                          style: const TextStyle(
+                            color: AppTheme.muted,
+                            fontSize: 12,
+                            height: 1.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
           const SizedBox(height: 28),
-          _ScanOption(
-            icon: Icons.login_rounded,
-            title: 'Kendaraan Masuk',
-            description: 'Catat waktu masuk parkir',
-            onTap: () => _openScanner(context, 'MASUK'),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 300),
+            child: _ScanOption(
+              icon: Icons.login_rounded,
+              title: 'Kendaraan Masuk',
+              description: 'Catat waktu masuk parkir',
+              onTap: () => _openScanner(context, 'MASUK'),
+            ),
           ),
           const SizedBox(height: 14),
-          _ScanOption(
-            icon: Icons.logout_rounded,
-            title: 'Kendaraan Keluar',
-            description: 'Catat waktu keluar parkir',
-            onTap: () => _openScanner(context, 'KELUAR'),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 380),
+            child: _ScanOption(
+              icon: Icons.logout_rounded,
+              title: 'Kendaraan Keluar',
+              description: 'Catat waktu keluar parkir',
+              onTap: () => _openScanner(context, 'KELUAR'),
+            ),
           ),
           const SizedBox(height: 22),
           const Text(
             'Arahkan kamera ke kode QR parkir.',
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+            style: TextStyle(fontSize: 11, color: AppTheme.muted),
           ),
         ],
       ),
@@ -279,21 +290,29 @@ class _QRScannerPageState extends State<_QRScannerPage> {
       body: Column(
         children: [
           Expanded(
-            child: MobileScanner(
-              controller: _controller,
-              onDetect: (capture) {
-                if (_hasScanned) return;
+            child: Stack(
+              fit: StackFit.expand,
+              children: [
+                MobileScanner(
+                  controller: _controller,
+                  onDetect: (capture) {
+                    if (_hasScanned) return;
 
-                for (final barcode in capture.barcodes) {
-                  final value = barcode.rawValue;
+                    for (final barcode in capture.barcodes) {
+                      final value = barcode.rawValue;
 
-                  if (value != null && value.trim().isNotEmpty) {
-                    _hasScanned = true;
-                    Navigator.pop(context, value);
-                    break;
-                  }
-                }
-              },
+                      if (value != null && value.trim().isNotEmpty) {
+                        _hasScanned = true;
+                        Navigator.pop(context, value);
+                        break;
+                      }
+                    }
+                  },
+                ),
+                const IgnorePointer(
+                  child: _ScannerOverlay(),
+                ),
+              ],
             ),
           ),
           Padding(
@@ -340,8 +359,9 @@ class _ScanOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      child: ListTile(
+    return PressableScale(
+      child: Card(
+        child: ListTile(
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 10,
@@ -349,7 +369,7 @@ class _ScanOption extends StatelessWidget {
         leading: Container(
           padding: const EdgeInsets.all(12),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F1FF),
+            color: AppTheme.softBlue,
             borderRadius: BorderRadius.circular(13),
           ),
           child: Icon(icon, color: AppTheme.primaryBlue, size: 27),
@@ -370,6 +390,174 @@ class _ScanOption extends StatelessWidget {
           color: AppTheme.primaryBlue,
         ),
         onTap: onTap,
+      ),
+      ),
+    );
+  }
+}
+
+// ======================================================
+// IKON SCAN DENGAN PULSE LEMBUT
+// ======================================================
+
+class _PulsingScanIcon extends StatefulWidget {
+  const _PulsingScanIcon();
+
+  @override
+  State<_PulsingScanIcon> createState() => _PulsingScanIconState();
+}
+
+class _PulsingScanIconState extends State<_PulsingScanIcon>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1800),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        final value = _controller.value;
+
+        return Container(
+          width: 190,
+          height: 190,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                AppTheme.softBlue,
+                AppTheme.softBlueStrong.withValues(
+                  alpha: 0.65 + value * 0.35,
+                ),
+              ],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.circular(32),
+            boxShadow: [
+              BoxShadow(
+                color: AppTheme.primaryBlue.withValues(
+                  alpha: 0.10 + value * 0.08,
+                ),
+                blurRadius: 26,
+                offset: const Offset(0, 12),
+              ),
+            ],
+          ),
+          child: child,
+        );
+      },
+      child: const Icon(
+        Icons.qr_code_scanner_rounded,
+        size: 105,
+        color: AppTheme.primaryBlue,
+      ),
+    );
+  }
+}
+
+// ======================================================
+// OVERLAY SCANNER: BINGKAI + GARIS SCAN BERGERAK
+// ======================================================
+
+class _ScannerOverlay extends StatefulWidget {
+  const _ScannerOverlay();
+
+  @override
+  State<_ScannerOverlay> createState() => _ScannerOverlayState();
+}
+
+class _ScannerOverlayState extends State<_ScannerOverlay>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 2200),
+    )..repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Center(
+      child: Container(
+        width: 250,
+        height: 250,
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(26),
+          border: Border.all(
+            color: Colors.white.withValues(alpha: 0.65),
+            width: 1.4,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: 0.18),
+              blurRadius: 18,
+              spreadRadius: 2,
+            ),
+          ],
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: AnimatedBuilder(
+            animation: _controller,
+            builder: (context, _) {
+              return Stack(
+                children: [
+                  Positioned(
+                    left: 14,
+                    right: 14,
+                    top: 12 + _controller.value * 214,
+                    child: Container(
+                      height: 2.4,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [
+                            Colors.transparent,
+                            AppTheme.primaryBlue,
+                            Colors.transparent,
+                          ],
+                        ),
+                        boxShadow: [
+                          BoxShadow(
+                            color: AppTheme.primaryBlue.withValues(
+                              alpha: 0.65,
+                            ),
+                            blurRadius: 10,
+                            spreadRadius: 1,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ),
       ),
     );
   }

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 import '../services/auth_service.dart';
 import 'client_register_page.dart';
 import 'client_dashboard_page.dart';
@@ -99,8 +100,9 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
         title: const Text('Login Client'),
         backgroundColor: AppTheme.background,
       ),
-      body: SafeArea(
-        child: Center(
+      body: SoftPageBackground(
+        child: SafeArea(
+          child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
             child: ConstrainedBox(
@@ -133,12 +135,14 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                         .textTheme
                         .bodyMedium
                         ?.copyWith(
-                          color: Colors.blueGrey,
+                          color: AppTheme.muted,
                           height: 1.6,
                         ),
                   ),
                   const SizedBox(height: 28),
-                  Card(
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 120),
+                    child: Card(
                     child: Padding(
                       padding: const EdgeInsets.all(22),
                       child: Form(
@@ -162,7 +166,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                               style: Theme.of(context)
                                   .textTheme
                                   .bodySmall
-                                  ?.copyWith(color: Colors.blueGrey),
+                                  ?.copyWith(color: AppTheme.muted),
                             ),
                             const SizedBox(height: 24),
                             const Text(
@@ -261,7 +265,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                     style: Theme.of(context)
                                         .textTheme
                                         .bodySmall
-                                        ?.copyWith(color: Colors.blueGrey),
+                                        ?.copyWith(color: AppTheme.muted),
                                   ),
                                 ),
                                 TextButton(
@@ -285,6 +289,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                       ),
                     ),
                   ),
+                  ),
                   const SizedBox(height: 24),
                   Text(
                     'ParkSpot • Smart Parking for Campus',
@@ -292,13 +297,14 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                     style: Theme.of(context)
                         .textTheme
                         .bodySmall
-                        ?.copyWith(color: Colors.blueGrey),
+                        ?.copyWith(color: AppTheme.muted),
                   ),
                 ],
               ),
             ),
           ),
         ),
+      ),
       ),
     );
   }

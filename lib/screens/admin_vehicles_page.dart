@@ -83,7 +83,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                                 Icon(
                                   Icons.broken_image_outlined,
                                   size: 45,
-                                  color: Colors.blueGrey,
+                                  color: AppTheme.muted,
                                 ),
                                 SizedBox(height: 8),
                                 Text(
@@ -100,7 +100,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                   const SizedBox(height: 10),
                   const Text(
                     'Dokumen kendaraan bersifat privat.',
-                    style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                    style: TextStyle(fontSize: 11, color: AppTheme.muted),
                   ),
                 ],
               ),
@@ -143,7 +143,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
               const SizedBox(height: 6),
               const Text(
                 'Kelola informasi kendaraan dan dokumen STNK.',
-                style: TextStyle(fontSize: 13, color: Colors.blueGrey),
+                style: TextStyle(fontSize: 13, color: AppTheme.muted),
               ),
               const SizedBox(height: 18),
               TextField(
@@ -171,11 +171,11 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                   fillColor: Colors.white,
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: Colors.blueGrey.shade100),
+                    borderSide: BorderSide(color: AppTheme.border),
                   ),
                   enabledBorder: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(color: Colors.blueGrey.shade100),
+                    borderSide: BorderSide(color: AppTheme.border),
                   ),
                 ),
               ),
@@ -215,7 +215,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                           textAlign: TextAlign.center,
                           style: const TextStyle(
                             fontSize: 11,
-                            color: Colors.blueGrey,
+                            color: AppTheme.muted,
                           ),
                         ),
                       ],
@@ -253,7 +253,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                 return const Center(
                   child: Text(
                     'Belum ada data kendaraan pengguna.',
-                    style: TextStyle(color: Colors.blueGrey),
+                    style: TextStyle(color: AppTheme.muted),
                   ),
                 );
               }
@@ -262,7 +262,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                 return const Center(
                   child: Text(
                     'Pengguna tidak ditemukan.',
-                    style: TextStyle(color: Colors.blueGrey),
+                    style: TextStyle(color: AppTheme.muted),
                   ),
                 );
               }
@@ -294,7 +294,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                                 width: 46,
                                 height: 46,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFE8F1FF),
+                                  color: AppTheme.softBlue,
                                   borderRadius: BorderRadius.circular(13),
                                 ),
                                 child: const Icon(
@@ -321,7 +321,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                                       category,
                                       style: const TextStyle(
                                         fontSize: 12,
-                                        color: Colors.blueGrey,
+                                        color: AppTheme.muted,
                                       ),
                                     ),
                                   ],
@@ -394,7 +394,7 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
             children: [
               Text(
                 label,
-                style: const TextStyle(fontSize: 11, color: Colors.blueGrey),
+                style: const TextStyle(fontSize: 11, color: AppTheme.muted),
               ),
               const SizedBox(height: 3),
               Text(

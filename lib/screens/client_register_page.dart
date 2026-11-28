@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 import '../services/auth_service.dart';
 import '../services/stnk_storage_service.dart';
 
@@ -220,8 +221,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
         title: const Text('Registrasi Client'),
         backgroundColor: AppTheme.background,
       ),
-      body: SafeArea(
-        child: Center(
+      body: SoftPageBackground(
+        child: SafeArea(
+          child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
             child: ConstrainedBox(
@@ -259,14 +261,16 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                     'layanan parkir kampus dengan lebih mudah.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                       height: 1.6,
                     ),
                   ),
 
                   const SizedBox(height: 26),
 
-                  Card(
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 120),
+                    child: Card(
                     child: Padding(
                       padding: const EdgeInsets.all(22),
                       child: Form(
@@ -461,13 +465,14 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                 'Pastikan data kendaraan sudah benar.',
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: Colors.blueGrey),
+                                    ?.copyWith(color: AppTheme.muted),
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
+                  ),
                   ),
 
                   const SizedBox(height: 22),
@@ -478,7 +483,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                       textAlign: TextAlign.center,
                       style: Theme.of(
                         context,
-                      ).textTheme.bodySmall?.copyWith(color: Colors.blueGrey),
+                      ).textTheme.bodySmall?.copyWith(color: AppTheme.muted),
                     ),
                   ),
                 ],
@@ -486,6 +491,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
             ),
           ),
         ),
+      ),
       ),
     );
   }
@@ -498,7 +504,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: Colors.blueGrey.shade200),
+        border: Border.all(color: AppTheme.border),
       ),
       child: Column(
         children: [
@@ -516,7 +522,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
             Icon(
               Icons.file_present_outlined,
               size: 65,
-              color: Colors.blueGrey.shade400,
+              color: AppTheme.muted,
             ),
 
           const SizedBox(height: 12),
@@ -524,7 +530,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
           Text(
             _stnkImage?.name ?? 'Belum ada foto STNK dipilih',
             textAlign: TextAlign.center,
-            style: const TextStyle(color: Colors.blueGrey),
+            style: const TextStyle(color: AppTheme.muted),
           ),
 
           const SizedBox(height: 12),
@@ -549,7 +555,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
 
           const Text(
             'Format JPG atau PNG, maksimal 5 MB.',
-            style: TextStyle(fontSize: 12, color: Colors.blueGrey),
+            style: TextStyle(fontSize: 12, color: AppTheme.muted),
           ),
         ],
       ),

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 import 'client_history_page.dart';
 import 'client_profile_page.dart';
 import 'client_scan_qr_page.dart';
@@ -47,20 +48,43 @@ class _ClientDashboardPageState
         backgroundColor: Colors.white,
         title: Row(
           children: [
-            Image.asset(
-              'assets/images/parkspot_logo.png',
-              width: 38,
-              height: 38,
-              fit: BoxFit.contain,
+            Container(
+              padding: const EdgeInsets.all(5),
+              decoration: BoxDecoration(
+                color: AppTheme.softBlue,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: Image.asset(
+                'assets/images/parkspot_logo.png',
+                width: 30,
+                height: 30,
+                fit: BoxFit.contain,
+              ),
             ),
             const SizedBox(width: 10),
-            Text(
-              _selectedIndex == 0
-                  ? 'ParkSpot'
-                  : titles[_selectedIndex],
-              style: const TextStyle(
-                color: AppTheme.darkBlue,
-                fontWeight: FontWeight.w700,
+            AnimatedSwitcher(
+              duration: const Duration(milliseconds: 260),
+              transitionBuilder: (child, animation) {
+                return FadeTransition(
+                  opacity: animation,
+                  child: SlideTransition(
+                    position: Tween<Offset>(
+                      begin: const Offset(0, 0.25),
+                      end: Offset.zero,
+                    ).animate(animation),
+                    child: child,
+                  ),
+                );
+              },
+              child: Text(
+                _selectedIndex == 0
+                    ? 'ParkSpot'
+                    : titles[_selectedIndex],
+                key: ValueKey<int>(_selectedIndex),
+                style: const TextStyle(
+                  color: AppTheme.darkBlue,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
             ),
           ],
@@ -78,7 +102,7 @@ class _ClientDashboardPageState
         ],
       ),
       body: SafeArea(
-        child: IndexedStack(
+        child: AnimatedIndexedStack(
           index: _selectedIndex,
           children: [
             _buildHome(),
@@ -90,7 +114,7 @@ class _ClientDashboardPageState
       ),
       bottomNavigationBar: NavigationBar(
         backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFE3EDFF),
+        indicatorColor: AppTheme.softBlue,
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() {
@@ -146,14 +170,7 @@ class _ClientDashboardPageState
         }
 
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Card(
-            child: Padding(
-              padding: EdgeInsets.all(24),
-              child: Center(
-                child: CircularProgressIndicator(),
-              ),
-            ),
-          );
+          return _buildParkingShimmer();
         }
 
         if (!snapshot.hasData || !snapshot.data!.exists) {
@@ -183,6 +200,54 @@ class _ClientDashboardPageState
           occupied: safeOccupied,
         );
       },
+    );
+  }
+
+  Widget _buildParkingShimmer() {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(18),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const SoftShimmer(
+                  width: 44,
+                  height: 44,
+                  borderRadius: BorderRadius.all(Radius.circular(13)),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: const [
+                      SoftShimmer(width: 140, height: 14),
+                      SizedBox(height: 8),
+                      SoftShimmer(width: 90, height: 10),
+                    ],
+                  ),
+                ),
+                const SoftShimmer(
+                  width: 62,
+                  height: 24,
+                  borderRadius: BorderRadius.all(Radius.circular(20)),
+                ),
+              ],
+            ),
+            const SizedBox(height: 22),
+            Row(
+              children: const [
+                Expanded(child: SoftShimmer(height: 34)),
+                SizedBox(width: 16),
+                Expanded(child: SoftShimmer(height: 34)),
+              ],
+            ),
+            const SizedBox(height: 18),
+            const SoftShimmer(height: 8),
+          ],
+        ),
+      ),
     );
   }
 
@@ -361,117 +426,160 @@ Widget _buildNotificationStream(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Selamat Datang! 👋',
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.darkBlue,
+          FadeSlideIn(
+            child: SoftGradientCard(
+              padding: const EdgeInsets.all(20),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Selamat Datang! 👋',
+                          style: TextStyle(
+                            fontSize: 22,
+                            fontWeight: FontWeight.w700,
+                            color: Colors.white,
+                          ),
+                        ),
+                        const SizedBox(height: 7),
+                        Text(
+                          'Cek ketersediaan parkir sebelum berangkat.',
+                          style: TextStyle(
+                            color: Colors.white.withValues(alpha: 0.85),
+                            height: 1.5,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Container(
+                    width: 56,
+                    height: 56,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.18),
+                      borderRadius: BorderRadius.circular(18),
+                    ),
+                    child: const Icon(
+                      Icons.local_parking_rounded,
+                      color: Colors.white,
+                      size: 30,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-          const SizedBox(height: 7),
-          const Text(
-            'Cek ketersediaan parkir sebelum berangkat.',
-            style: TextStyle(
-              color: Colors.blueGrey,
-              height: 1.5,
-              fontSize: 13,
-            ),
-          ),
-          const SizedBox(height: 25),
-          const Text(
-            'Ketersediaan Parkir',
-            style: TextStyle(
-              fontSize: 18,
-              fontWeight: FontWeight.w700,
-              color: AppTheme.darkBlue,
+          const SizedBox(height: 26),
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 100),
+            child: const Text(
+              'Ketersediaan Parkir',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                color: AppTheme.darkBlue,
+              ),
             ),
           ),
           const SizedBox(height: 14),
 
-          _buildParkingStream(
-            locationCode: 'ICT',
-            fallbackName: 'Parkiran ICT',
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 160),
+            child: _buildParkingStream(
+              locationCode: 'ICT',
+              fallbackName: 'Parkiran ICT',
+            ),
           ),
 
           const SizedBox(height: 14),
 
-          _buildParkingStream(
-            locationCode: 'PU',
-            fallbackName: 'Parkiran PU',
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 220),
+            child: _buildParkingStream(
+              locationCode: 'PU',
+              fallbackName: 'Parkiran PU',
+            ),
           ),
 
           const SizedBox(height: 22),
 
           // KARTU SCAN QR
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(20),
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [
-                  Color(0xFF1976D2),
-                  Color(0xFF1565C0),
-                ],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Icon(
-                  Icons.qr_code_scanner_rounded,
-                  size: 38,
-                  color: Colors.white,
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Scan QR Parkir',
-                  style: TextStyle(
-                    fontSize: 19,
-                    fontWeight: FontWeight.w700,
-                    color: Colors.white,
-                  ),
-                ),
-                const SizedBox(height: 6),
-                const Text(
-                  'Catat kendaraan masuk dan keluar '
-                  'dengan memindai QR di area parkir.',
-                  style: TextStyle(
-                    color: Colors.white,
-                    height: 1.5,
-                    fontSize: 12,
-                  ),
-                ),
-                const SizedBox(height: 16),
-                SizedBox(
-                  width: double.infinity,
-                  child: FilledButton(
-                    onPressed: () {
-                      setState(() {
-                        _selectedIndex = 2;
-                      });
-                    },
-                    style: FilledButton.styleFrom(
-                      backgroundColor: Colors.white,
-                      foregroundColor: AppTheme.primaryBlue,
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 300),
+            child: PressableScale(
+              child: SoftGradientCard(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Container(
+                      width: 50,
+                      height: 50,
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.18),
+                        borderRadius: BorderRadius.circular(15),
+                      ),
+                      child: const Icon(
+                        Icons.qr_code_scanner_rounded,
+                        size: 30,
+                        color: Colors.white,
+                      ),
                     ),
-                    child: const Text('Mulai Scan'),
-                  ),
+                    const SizedBox(height: 14),
+                    const Text(
+                      'Scan QR Parkir',
+                      style: TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w700,
+                        color: Colors.white,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Catat kendaraan masuk dan keluar '
+                      'dengan memindai QR di area parkir.',
+                      style: TextStyle(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        height: 1.5,
+                        fontSize: 12,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    SizedBox(
+                      width: double.infinity,
+                      child: FilledButton(
+                        onPressed: () {
+                          setState(() {
+                            _selectedIndex = 2;
+                          });
+                        },
+                        style: FilledButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppTheme.primaryStrong,
+                        ),
+                        child: const Text('Mulai Scan'),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
+              ),
             ),
           ),
 
           const SizedBox(height: 22),
-          const Center(
-            child: Text(
-              'ParkSpot • Smart Parking for Campus',
-              style: TextStyle(
-                color: Colors.blueGrey,
-                fontSize: 11,
+          FadeSlideIn(
+            delay: const Duration(milliseconds: 380),
+            child: const Center(
+              child: Text(
+                'ParkSpot • Smart Parking for Campus',
+                style: TextStyle(
+                  color: AppTheme.muted,
+                  fontSize: 11,
+                ),
               ),
             ),
           ),
@@ -517,10 +625,11 @@ class _ParkingCard extends StatelessWidget {
             ? 'Hampir Penuh'
             : 'Tersedia';
 
-    return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(18),
-        onTap: () {
+    return PressableScale(
+      child: Card(
+        child: InkWell(
+          borderRadius: BorderRadius.circular(18),
+          onTap: () {
           Navigator.push(
             context,
             MaterialPageRoute(
@@ -543,7 +652,7 @@ class _ParkingCard extends StatelessWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F1FF),
+                      color: AppTheme.softBlue,
                       borderRadius: BorderRadius.circular(13),
                     ),
                     child: const Icon(
@@ -569,14 +678,16 @@ class _ParkingCard extends StatelessWidget {
                         Text(
                           'Kapasitas $safeCapacity slot',
                           style: const TextStyle(
-                            color: Colors.blueGrey,
+                            color: AppTheme.muted,
                             fontSize: 12,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  Container(
+                  AnimatedContainer(
+                    duration: const Duration(milliseconds: 350),
+                    curve: Curves.easeOut,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 9,
                       vertical: 5,
@@ -616,30 +727,25 @@ class _ParkingCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 18),
-              ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: LinearProgressIndicator(
-                  value: ratio,
-                  minHeight: 8,
-                  backgroundColor: const Color(0xFFE4ECF8),
-                  valueColor: AlwaysStoppedAnimation<Color>(
-                    full || almostFull
-                        ? statusColor
-                        : AppTheme.primaryBlue,
-                  ),
-                ),
+              SoftProgressBar(
+                value: ratio,
+                height: 8,
+                color: full || almostFull
+                    ? statusColor
+                    : AppTheme.primaryBlue,
               ),
               const SizedBox(height: 8),
               Text(
                 '${(ratio * 100).round()}% kapasitas terisi',
                 style: const TextStyle(
-                  color: Colors.blueGrey,
+                  color: AppTheme.muted,
                   fontSize: 11,
                 ),
               ),
             ],
           ),
         ),
+      ),
       ),
     );
   }
@@ -664,13 +770,14 @@ class _SlotInfo extends StatelessWidget {
         Text(
           label,
           style: const TextStyle(
-            color: Colors.blueGrey,
+            color: AppTheme.muted,
             fontSize: 12,
           ),
         ),
         const SizedBox(height: 5),
-        Text(
-          '$value slot',
+        AnimatedCounter(
+          value: value,
+          suffix: ' slot',
           style: TextStyle(
             color: color,
             fontSize: 22,

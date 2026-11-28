@@ -3,6 +3,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 import 'admin_monitoring_page.dart';
 import 'admin_history_page.dart';
 import 'admin_settings_page.dart';
@@ -82,11 +83,33 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         elevation: 0,
-        backgroundColor: AppTheme.primaryBlue,
+        backgroundColor: AppTheme.primaryStrong,
         foregroundColor: Colors.white,
-        title: Text(
-          _titles[_selectedIndex],
-          style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 18),
+        flexibleSpace: const DecoratedBox(
+          decoration: BoxDecoration(gradient: AppTheme.primaryGradient),
+        ),
+        title: AnimatedSwitcher(
+          duration: const Duration(milliseconds: 260),
+          transitionBuilder: (child, animation) {
+            return FadeTransition(
+              opacity: animation,
+              child: SlideTransition(
+                position: Tween<Offset>(
+                  begin: const Offset(0, 0.25),
+                  end: Offset.zero,
+                ).animate(animation),
+                child: child,
+              ),
+            );
+          },
+          child: Text(
+            _titles[_selectedIndex],
+            key: ValueKey<int>(_selectedIndex),
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              fontSize: 18,
+            ),
+          ),
         ),
         actions: [
           IconButton(
@@ -99,7 +122,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       ),
 
       body: SafeArea(
-        child: IndexedStack(
+        child: AnimatedIndexedStack(
           index: _selectedIndex,
           children: [
             _buildDashboard(),
@@ -114,7 +137,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
       bottomNavigationBar: NavigationBar(
         height: 75,
         backgroundColor: Colors.white,
-        indicatorColor: const Color(0xFFE3EDFF),
+        indicatorColor: AppTheme.softBlue,
         selectedIndex: _selectedIndex,
         onDestinationSelected: (index) {
           setState(() {
@@ -345,15 +368,20 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // BANNER SAMBUTAN
-                _buildWelcomeCard(),
+                FadeSlideIn(
+                  child: _buildWelcomeCard(),
+                ),
 
                 const SizedBox(height: 20),
 
                 // PERINGATAN PARKIRAN ICT HAMPIR PENUH
                 if (isIctAlmostFull) ...[
-                  _buildAlmostFullAlert(
-                    occupied: ictOccupied,
-                    capacity: ictCapacity,
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 80),
+                    child: _buildAlmostFullAlert(
+                      occupied: ictOccupied,
+                      capacity: ictCapacity,
+                    ),
                   ),
                   const SizedBox(height: 24),
                 ],
@@ -374,17 +402,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       width: cardWidth,
                       child: _SummaryCard(
                         title: 'Total Slot',
-                        value: '$totalCapacity',
+                        value: totalCapacity,
                         icon: Icons.local_parking_rounded,
                         color: AppTheme.primaryBlue,
-                        background: const Color(0xFFE8F1FF),
+                        background: AppTheme.softBlue,
                       ),
                     ),
                     SizedBox(
                       width: cardWidth,
                       child: _SummaryCard(
                         title: 'Terisi',
-                        value: '$totalOccupied',
+                        value: totalOccupied,
                         icon: Icons.directions_car_rounded,
                         color: const Color(0xFFDB6B32),
                         background: const Color(0xFFFFF0E7),
@@ -394,7 +422,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       width: cardWidth,
                       child: _SummaryCard(
                         title: 'Tersedia',
-                        value: '$totalAvailable',
+                        value: totalAvailable,
                         icon: Icons.check_circle_outline,
                         color: const Color(0xFF21966D),
                         background: const Color(0xFFE6F7EF),
@@ -409,24 +437,30 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
                 const SizedBox(height: 14),
 
-                _ParkingLocationCard(
-                  name: 'Parkiran ICT',
-                  subtitle: 'Area parkir gedung ICT',
-                  capacity: ictCapacity,
-                  occupied: ictOccupied,
-                  exists: ictExists,
-                  icon: Icons.apartment_rounded,
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 120),
+                  child: _ParkingLocationCard(
+                    name: 'Parkiran ICT',
+                    subtitle: 'Area parkir gedung ICT',
+                    capacity: ictCapacity,
+                    occupied: ictOccupied,
+                    exists: ictExists,
+                    icon: Icons.apartment_rounded,
+                  ),
                 ),
 
                 const SizedBox(height: 14),
 
-                _ParkingLocationCard(
-                  name: 'Parkiran PU',
-                  subtitle: 'Area parkir gedung PU',
-                  capacity: puCapacity,
-                  occupied: puOccupied,
-                  exists: puExists,
-                  icon: Icons.business_rounded,
+                FadeSlideIn(
+                  delay: const Duration(milliseconds: 180),
+                  child: _ParkingLocationCard(
+                    name: 'Parkiran PU',
+                    subtitle: 'Area parkir gedung PU',
+                    capacity: puCapacity,
+                    occupied: puOccupied,
+                    exists: puExists,
+                    icon: Icons.business_rounded,
+                  ),
                 ),
 
                 const SizedBox(height: 28),
@@ -443,18 +477,18 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     Expanded(
                       child: _ActivitySummaryCard(
                         title: 'Kendaraan Masuk',
-                        value: '$vehiclesEnteredToday',
+                        value: vehiclesEnteredToday,
                         subtitle: 'Hari ini',
                         icon: Icons.login_rounded,
                         color: AppTheme.primaryBlue,
-                        background: const Color(0xFFE8F1FF),
+                        background: AppTheme.softBlue,
                       ),
                     ),
                     const SizedBox(width: 12),
                     Expanded(
                       child: _ActivitySummaryCard(
                         title: 'Transaksi Aktif',
-                        value: '$activeTransactions',
+                        value: activeTransactions,
                         subtitle: 'Masih parkir',
                         icon: Icons.local_parking_rounded,
                         color: const Color(0xFF21966D),
@@ -592,24 +626,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   Widget _buildWelcomeCard() {
     final email = FirebaseAuth.instance.currentUser?.email;
 
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(22),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1976D2), Color(0xFF104B96)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryBlue.withValues(alpha: 0.16),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
+    return SoftGradientCard(
       child: Row(
         children: [
           Expanded(
@@ -699,7 +716,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 const SizedBox(height: 4),
                 Text(
                   subtitle,
-                  style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+                  style: const TextStyle(color: AppTheme.muted, fontSize: 11),
                 ),
               ],
             ],
@@ -736,18 +753,36 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   // =====================================
 
   Widget _loadingView() {
-    return const Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          CircularProgressIndicator(),
-          SizedBox(height: 14),
-          Text(
-            'Memuat data dashboard...',
-            style: TextStyle(color: Colors.blueGrey, fontSize: 13),
-          ),
-        ],
-      ),
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: const [
+        SoftShimmer(
+          height: 132,
+          borderRadius: BorderRadius.all(Radius.circular(22)),
+        ),
+        SizedBox(height: 24),
+        SoftShimmer(width: 170, height: 16),
+        SizedBox(height: 14),
+        Row(
+          children: [
+            Expanded(child: SoftShimmer(height: 104)),
+            SizedBox(width: 10),
+            Expanded(child: SoftShimmer(height: 104)),
+            SizedBox(width: 10),
+            Expanded(child: SoftShimmer(height: 104)),
+          ],
+        ),
+        SizedBox(height: 26),
+        SoftShimmer(
+          height: 190,
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+        ),
+        SizedBox(height: 14),
+        SoftShimmer(
+          height: 190,
+          borderRadius: BorderRadius.all(Radius.circular(20)),
+        ),
+      ],
     );
   }
 
@@ -776,7 +811,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             Text(
               error?.toString() ?? 'Kesalahan tidak diketahui.',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+              style: const TextStyle(color: AppTheme.muted, fontSize: 11),
             ),
           ],
         ),
@@ -806,7 +841,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
 
 class _SummaryCard extends StatelessWidget {
   final String title;
-  final String value;
+  final int value;
   final IconData icon;
   final Color color;
   final Color background;
@@ -840,8 +875,8 @@ class _SummaryCard extends StatelessWidget {
               child: Icon(icon, color: color, size: 21),
             ),
             const SizedBox(height: 13),
-            Text(
-              value,
+            AnimatedCounter(
+              value: value,
               style: TextStyle(
                 color: color,
                 fontWeight: FontWeight.w800,
@@ -854,7 +889,7 @@ class _SummaryCard extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                color: Colors.blueGrey,
+                color: AppTheme.muted,
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
               ),
@@ -900,7 +935,7 @@ class _ParkingLocationCard extends StatelessWidget {
     final hasData = exists && capacity > 0;
 
     final statusColor = !hasData
-        ? Colors.blueGrey
+        ? AppTheme.muted
         : almostFull
         ? Colors.deepOrange
         : const Color(0xFF21966D);
@@ -920,7 +955,7 @@ class _ParkingLocationCard extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F1FF),
+                    color: AppTheme.softBlue,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Icon(icon, color: AppTheme.primaryBlue, size: 25),
@@ -942,14 +977,16 @@ class _ParkingLocationCard extends StatelessWidget {
                       Text(
                         subtitle,
                         style: const TextStyle(
-                          color: Colors.blueGrey,
+                          color: AppTheme.muted,
                           fontSize: 11,
                         ),
                       ),
                     ],
                   ),
                 ),
-                Container(
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 350),
+                  curve: Curves.easeOut,
                   padding: const EdgeInsets.symmetric(
                     horizontal: 9,
                     vertical: 6,
@@ -1009,7 +1046,7 @@ class _ParkingLocationCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: ratio,
                 minHeight: 9,
-                backgroundColor: const Color(0xFFEAF0F8),
+                backgroundColor: AppTheme.softBlue,
                 valueColor: AlwaysStoppedAnimation<Color>(
                   almostFull ? Colors.deepOrange : AppTheme.primaryBlue,
                 ),
@@ -1023,7 +1060,7 @@ class _ParkingLocationCard extends StatelessWidget {
               children: [
                 const Text(
                   'Tingkat keterisian',
-                  style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                  style: TextStyle(fontSize: 11, color: AppTheme.muted),
                 ),
                 Text(
                   '${(ratio * 100).round()}%',
@@ -1064,11 +1101,11 @@ class _SlotNumber extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+          style: const TextStyle(color: AppTheme.muted, fontSize: 11),
         ),
         const SizedBox(height: 5),
-        Text(
-          '$value',
+        AnimatedCounter(
+          value: value,
           style: TextStyle(
             color: color,
             fontSize: 21,
@@ -1077,7 +1114,7 @@ class _SlotNumber extends StatelessWidget {
         ),
         const Text(
           'slot',
-          style: TextStyle(color: Colors.blueGrey, fontSize: 10),
+          style: TextStyle(color: AppTheme.muted, fontSize: 10),
         ),
       ],
     );
@@ -1090,7 +1127,7 @@ class _SlotNumber extends StatelessWidget {
 
 class _ActivitySummaryCard extends StatelessWidget {
   final String title;
-  final String value;
+  final int value;
   final String subtitle;
   final IconData icon;
   final Color color;
@@ -1126,8 +1163,8 @@ class _ActivitySummaryCard extends StatelessWidget {
               child: Icon(icon, color: color, size: 23),
             ),
             const SizedBox(height: 14),
-            Text(
-              value,
+            AnimatedCounter(
+              value: value,
               style: TextStyle(
                 color: color,
                 fontSize: 28,
@@ -1146,7 +1183,7 @@ class _ActivitySummaryCard extends StatelessWidget {
             const SizedBox(height: 3),
             Text(
               subtitle,
-              style: const TextStyle(color: Colors.blueGrey, fontSize: 10),
+              style: const TextStyle(color: AppTheme.muted, fontSize: 10),
             ),
           ],
         ),

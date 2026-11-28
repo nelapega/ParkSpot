@@ -36,7 +36,7 @@ class AdminMonitoringPage extends StatelessWidget {
                   const Text(
                     'Periksa koneksi internet dan aturan akses Firebase.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+                    style: TextStyle(color: AppTheme.muted, fontSize: 12),
                   ),
                   const SizedBox(height: 12),
                   ElevatedButton(
@@ -107,7 +107,7 @@ class AdminMonitoringPage extends StatelessWidget {
                         Text(
                           'Pantau kondisi slot parkir ICT dan PU.',
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: Colors.blueGrey),
+                              ?.copyWith(color: AppTheme.muted),
                         ),
                       ],
                     ),
@@ -205,7 +205,7 @@ class AdminMonitoringPage extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F1FF),
+                  color: AppTheme.softBlue,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Row(
@@ -248,12 +248,9 @@ class AdminMonitoringPage extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Color(0xFF1976D2), Color(0xFF1565C0)],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: AppTheme.deepGradient,
         borderRadius: BorderRadius.circular(20),
+        boxShadow: AppTheme.softShadow,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,7 +425,7 @@ class _ParkingDetailCard extends StatelessWidget {
                   'Data $fallbackLocation belum ditemukan atau '
                   'belum memiliki field capacity dan occupied.',
                   style: const TextStyle(
-                    color: Colors.blueGrey,
+                    color: AppTheme.muted,
                     fontSize: 12,
                     height: 1.5,
                   ),
@@ -451,7 +448,7 @@ class _ParkingDetailCard extends StatelessWidget {
           child: Text(
             'Kapasitas $location belum valid. Periksa kembali '
             'nilai capacity di Firestore.',
-            style: const TextStyle(color: Colors.blueGrey, fontSize: 12),
+            style: const TextStyle(color: AppTheme.muted, fontSize: 12),
           ),
         ),
       );
@@ -488,7 +485,7 @@ class _ParkingDetailCard extends StatelessWidget {
                   width: 46,
                   height: 46,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F1FF),
+                    color: AppTheme.softBlue,
                     borderRadius: BorderRadius.circular(14),
                   ),
                   child: const Icon(
@@ -514,7 +511,7 @@ class _ParkingDetailCard extends StatelessWidget {
                       Text(
                         'Kapasitas $capacity slot',
                         style: const TextStyle(
-                          color: Colors.blueGrey,
+                          color: AppTheme.muted,
                           fontSize: 12,
                         ),
                       ),
@@ -557,7 +554,7 @@ class _ParkingDetailCard extends StatelessWidget {
               children: [
                 const Text(
                   'Tingkat Keterisian',
-                  style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+                  style: TextStyle(color: AppTheme.muted, fontSize: 12),
                 ),
                 Text(
                   '${(percentage * 100).round()}%',
@@ -577,7 +574,7 @@ class _ParkingDetailCard extends StatelessWidget {
               child: LinearProgressIndicator(
                 value: percentage.clamp(0.0, 1.0),
                 minHeight: 9,
-                backgroundColor: const Color(0xFFE4ECF8),
+                backgroundColor: AppTheme.softBlue,
                 valueColor: AlwaysStoppedAnimation<Color>(statusColor),
               ),
             ),
@@ -652,7 +649,7 @@ class _SlotInfo extends StatelessWidget {
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+                  style: const TextStyle(color: AppTheme.muted, fontSize: 11),
                 ),
               ),
             ],
@@ -714,7 +711,7 @@ class _LegendItem extends StatelessWidget {
               const SizedBox(height: 3),
               Text(
                 description,
-                style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+                style: const TextStyle(color: AppTheme.muted, fontSize: 11),
               ),
             ],
           ),

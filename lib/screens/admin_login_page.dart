@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 import '../services/auth_service.dart';
 import 'admin_dashboard_page.dart';
 
@@ -115,8 +116,9 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
         title: const Text('Login Admin'),
         backgroundColor: AppTheme.background,
       ),
-      body: SafeArea(
-        child: Center(
+      body: SoftPageBackground(
+        child: SafeArea(
+          child: Center(
           child: SingleChildScrollView(
             padding: const EdgeInsets.fromLTRB(22, 12, 22, 28),
             child: ConstrainedBox(
@@ -148,14 +150,16 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                     'parkiran kampus.',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                       height: 1.5,
                     ),
                   ),
 
                   const SizedBox(height: 26),
 
-                  Card(
+                  FadeSlideIn(
+                    delay: const Duration(milliseconds: 120),
+                    child: Card(
                     child: Padding(
                       padding: const EdgeInsets.all(22),
                       child: Form(
@@ -276,13 +280,14 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                 'keamanan kampus.',
                                 textAlign: TextAlign.center,
                                 style: Theme.of(context).textTheme.bodySmall
-                                    ?.copyWith(color: Colors.blueGrey),
+                                    ?.copyWith(color: AppTheme.muted),
                               ),
                             ),
                           ],
                         ),
                       ),
                     ),
+                  ),
                   ),
 
                   const SizedBox(height: 22),
@@ -291,13 +296,14 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                     'ParkSpot • Smart Parking for Campus',
                     style: Theme.of(
                       context,
-                    ).textTheme.bodySmall?.copyWith(color: Colors.blueGrey),
+                    ).textTheme.bodySmall?.copyWith(color: AppTheme.muted),
                   ),
                 ],
               ),
             ),
           ),
         ),
+      ),
       ),
     );
   }

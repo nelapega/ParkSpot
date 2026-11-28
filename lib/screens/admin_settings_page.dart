@@ -177,7 +177,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
               Text(
                 _settingsError!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+                style: const TextStyle(color: AppTheme.muted, fontSize: 11),
               ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
@@ -217,7 +217,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
             'Atur preferensi dan sistem parkir ParkSpot.',
             style: Theme.of(
               context,
-            ).textTheme.bodyMedium?.copyWith(color: Colors.blueGrey),
+            ).textTheme.bodyMedium?.copyWith(color: AppTheme.muted),
           ),
 
           const SizedBox(height: 24),
@@ -237,7 +237,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                     width: 54,
                     height: 54,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE8F1FF),
+                      color: AppTheme.softBlue,
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: const Icon(
@@ -263,7 +263,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                         Text(
                           'Petugas keamanan kampus',
                           style: TextStyle(
-                            color: Colors.blueGrey,
+                            color: AppTheme.muted,
                             fontSize: 12,
                           ),
                         ),
@@ -312,7 +312,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
               ),
               subtitle: const Text(
                 'Peringatan saat parkiran hampir penuh.',
-                style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+                style: TextStyle(color: AppTheme.muted, fontSize: 12),
               ),
               activeThumbColor: AppTheme.primaryBlue,
             ),
@@ -353,7 +353,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                     'Tampilkan peringatan ketika slot tersedia '
                     'tinggal sedikit.',
                     style: TextStyle(
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                       fontSize: 12,
                       height: 1.5,
                     ),
@@ -417,7 +417,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
           const Text(
             'Kelola QR untuk kendaraan masuk dan keluar '
             'di area parkir ICT dan PU.',
-            style: TextStyle(color: Colors.blueGrey, fontSize: 12, height: 1.5),
+            style: TextStyle(color: AppTheme.muted, fontSize: 12, height: 1.5),
           ),
 
           const SizedBox(height: 14),
@@ -429,7 +429,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: const Color(0xFFE8F1FF),
+              color: AppTheme.softBlue,
               borderRadius: BorderRadius.circular(14),
             ),
             child: const Row(
@@ -488,7 +488,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                   ),
                   subtitle: const Text(
                     'Tutup transaksi parkir yang tertinggal.',
-                    style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+                    style: TextStyle(color: AppTheme.muted, fontSize: 12),
                   ),
                   activeThumbColor: AppTheme.primaryBlue,
                 ),
@@ -510,7 +510,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                   ),
                   subtitle: Text(
                     'Setiap hari pukul 00.00',
-                    style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+                    style: TextStyle(color: AppTheme.muted, fontSize: 12),
                   ),
                   trailing: Text(
                     '00.00',
@@ -579,11 +579,11 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
               ),
               subtitle: const Text(
                 'Smart Parking for Campus',
-                style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+                style: TextStyle(color: AppTheme.muted, fontSize: 12),
               ),
               trailing: const Text(
                 'v1.0.0',
-                style: TextStyle(color: Colors.blueGrey, fontSize: 11),
+                style: TextStyle(color: AppTheme.muted, fontSize: 11),
               ),
             ),
           ),
@@ -595,7 +595,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
               'ParkSpot © 2026',
               style: Theme.of(
                 context,
-              ).textTheme.bodySmall?.copyWith(color: Colors.blueGrey),
+              ).textTheme.bodySmall?.copyWith(color: AppTheme.muted),
             ),
           ),
         ],
@@ -642,7 +642,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                   Text(
                     qr.location,
                     style: const TextStyle(
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                       fontSize: 12,
                     ),
                   ),
@@ -700,7 +700,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                   Text(
                     qr.location,
                     style: const TextStyle(
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                       fontSize: 12,
                     ),
                   ),
@@ -719,7 +719,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                     qr.data,
                     textAlign: TextAlign.center,
                     style: const TextStyle(
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                       fontSize: 11,
                     ),
                   ),

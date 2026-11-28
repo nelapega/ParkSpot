@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 
 class ClientHistoryPage extends StatelessWidget {
   const ClientHistoryPage({super.key});
@@ -110,7 +111,7 @@ class ClientHistoryPage extends StatelessWidget {
               'Lihat catatan kendaraan masuk dan keluar.',
               style: TextStyle(
                 fontSize: 13,
-                color: Colors.blueGrey,
+                color: AppTheme.muted,
               ),
             ),
             const SizedBox(height: 22),
@@ -118,7 +119,7 @@ class ClientHistoryPage extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(16),
               decoration: BoxDecoration(
-                color: const Color(0xFFE8F1FF),
+                color: AppTheme.softBlue,
                 borderRadius: BorderRadius.circular(16),
               ),
               child: const Row(
@@ -145,7 +146,7 @@ class ClientHistoryPage extends StatelessWidget {
                           'Riwayat aktivitas kendaraan kamu.',
                           style: TextStyle(
                             fontSize: 12,
-                            color: Colors.blueGrey,
+                            color: AppTheme.muted,
                           ),
                         ),
                       ],
@@ -180,7 +181,7 @@ class ClientHistoryPage extends StatelessWidget {
                     Icon(
                       Icons.history_rounded,
                       size: 46,
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                     ),
                     SizedBox(height: 12),
                     Text(
@@ -196,7 +197,7 @@ class ClientHistoryPage extends StatelessWidget {
                       'di sini setelah tercatat.',
                       textAlign: TextAlign.center,
                       style: TextStyle(
-                        color: Colors.blueGrey,
+                        color: AppTheme.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -204,7 +205,10 @@ class ClientHistoryPage extends StatelessWidget {
                 ),
               ),
 
-            ...documents.map((document) {
+            ...documents.indexed.map((entry) {
+              final index = entry.$1;
+              final document = entry.$2;
+
               final item = document.data();
 
               final locationCode =
@@ -239,7 +243,11 @@ class ClientHistoryPage extends StatelessWidget {
                           ? 'Selesai'
                           : 'Tidak diketahui';
 
-              return Card(
+              return FadeSlideIn(
+                delay: Duration(
+                  milliseconds: 60 + (index > 6 ? 6 : index) * 45,
+                ),
+                child: Card(
                 margin: const EdgeInsets.only(bottom: 14),
                 child: Padding(
                   padding: const EdgeInsets.all(16),
@@ -252,7 +260,7 @@ class ClientHistoryPage extends StatelessWidget {
                             width: 44,
                             height: 44,
                             decoration: BoxDecoration(
-                              color: const Color(0xFFE8F1FF),
+                              color: AppTheme.softBlue,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
@@ -279,7 +287,7 @@ class ClientHistoryPage extends StatelessWidget {
                                   _formatDate(entryTime),
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Colors.blueGrey,
+                                    color: AppTheme.muted,
                                   ),
                                 ),
                               ],
@@ -324,7 +332,7 @@ class ClientHistoryPage extends StatelessWidget {
                           const Icon(
                             Icons.directions_car_outlined,
                             size: 20,
-                            color: Colors.blueGrey,
+                            color: AppTheme.muted,
                           ),
                           const SizedBox(width: 8),
                           Expanded(
@@ -366,6 +374,7 @@ class ClientHistoryPage extends StatelessWidget {
                     ],
                   ),
                 ),
+                ),
               );
             }),
 
@@ -376,7 +385,7 @@ class ClientHistoryPage extends StatelessWidget {
                 'ParkSpot • Smart Parking for Campus',
                 style: TextStyle(
                   fontSize: 11,
-                  color: Colors.blueGrey,
+                  color: AppTheme.muted,
                 ),
               ),
             ),
@@ -414,7 +423,7 @@ class _HistoryTime extends StatelessWidget {
                 label,
                 style: const TextStyle(
                   fontSize: 11,
-                  color: Colors.blueGrey,
+                  color: AppTheme.muted,
                 ),
               ),
             ),

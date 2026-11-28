@@ -27,7 +27,7 @@ class AdminCapacitySettings extends StatelessWidget {
         const Text(
           'Atur jumlah maksimal kendaraan yang dapat '
           'ditampung di setiap lokasi parkir.',
-          style: TextStyle(color: Colors.blueGrey, fontSize: 12, height: 1.5),
+          style: TextStyle(color: AppTheme.muted, fontSize: 12, height: 1.5),
         ),
 
         const SizedBox(height: 14),
@@ -86,7 +86,7 @@ class AdminCapacitySettings extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F1FF),
+            color: AppTheme.softBlue,
             borderRadius: BorderRadius.circular(14),
           ),
           child: const Row(
@@ -149,7 +149,7 @@ class AdminCapacitySettings extends StatelessWidget {
                   width: 45,
                   height: 45,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F1FF),
+                    color: AppTheme.softBlue,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: Icon(icon, color: AppTheme.primaryBlue, size: 25),
@@ -173,7 +173,7 @@ class AdminCapacitySettings extends StatelessWidget {
                       Text(
                         'ID Lokasi: $code',
                         style: const TextStyle(
-                          color: Colors.blueGrey,
+                          color: AppTheme.muted,
                           fontSize: 11,
                         ),
                       ),
@@ -284,7 +284,7 @@ class AdminCapacitySettings extends StatelessWidget {
                   Text(
                     name,
                     style: const TextStyle(
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                       fontSize: 12,
                     ),
                   ),
@@ -308,7 +308,7 @@ class AdminCapacitySettings extends StatelessWidget {
                     'Jumlah kendaraan yang sedang terparkir: '
                     '$currentOccupied kendaraan.',
                     style: const TextStyle(
-                      color: Colors.blueGrey,
+                      color: AppTheme.muted,
                       fontSize: 11,
                       height: 1.5,
                     ),
@@ -407,7 +407,7 @@ class AdminCapacitySettings extends StatelessWidget {
             Expanded(
               child: Text(
                 message,
-                style: const TextStyle(color: Colors.blueGrey, fontSize: 12),
+                style: const TextStyle(color: AppTheme.muted, fontSize: 12),
               ),
             ),
           ],
@@ -450,7 +450,7 @@ class _CapacityInfo extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+          style: const TextStyle(color: AppTheme.muted, fontSize: 11),
         ),
         const SizedBox(height: 5),
         Text(
@@ -463,7 +463,7 @@ class _CapacityInfo extends StatelessWidget {
         ),
         const Text(
           'slot',
-          style: TextStyle(color: Colors.blueGrey, fontSize: 10),
+          style: TextStyle(color: AppTheme.muted, fontSize: 10),
         ),
       ],
     );

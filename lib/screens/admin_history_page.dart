@@ -46,7 +46,7 @@ class _AdminHistoryPageState extends State<AdminHistoryPage> {
                   const Text(
                     'Periksa koneksi internet dan izin akses Firebase.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Colors.blueGrey, fontSize: 12),
+                    style: TextStyle(color: AppTheme.muted, fontSize: 12),
                   ),
                   const SizedBox(height: 8),
                   Text(
@@ -103,7 +103,7 @@ class _AdminHistoryPageState extends State<AdminHistoryPage> {
                         Text(
                           'Pantau catatan kendaraan masuk dan keluar.',
                           style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: Colors.blueGrey),
+                              ?.copyWith(color: AppTheme.muted),
                         ),
                       ],
                     ),
@@ -204,7 +204,7 @@ class _AdminHistoryPageState extends State<AdminHistoryPage> {
                         Icon(
                           Icons.receipt_long_outlined,
                           size: 48,
-                          color: Colors.blueGrey.shade300,
+                          color: AppTheme.border,
                         ),
                         const SizedBox(height: 12),
                         Text(
@@ -212,7 +212,7 @@ class _AdminHistoryPageState extends State<AdminHistoryPage> {
                               ? 'Belum ada transaksi parkir.'
                               : 'Belum ada transaksi untuk status ini.',
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.blueGrey),
+                          style: const TextStyle(color: AppTheme.muted),
                         ),
                       ],
                     ),
@@ -232,7 +232,7 @@ class _AdminHistoryPageState extends State<AdminHistoryPage> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFE8F1FF),
+                  color: AppTheme.softBlue,
                   borderRadius: BorderRadius.circular(14),
                 ),
                 child: const Row(
@@ -276,14 +276,14 @@ class _AdminHistoryPageState extends State<AdminHistoryPage> {
           });
         }
       },
-      selectedColor: const Color(0xFFDCEBFF),
+      selectedColor: AppTheme.softBlueStrong,
       backgroundColor: Colors.white,
       labelStyle: TextStyle(
-        color: isSelected ? AppTheme.primaryBlue : Colors.blueGrey,
+        color: isSelected ? AppTheme.primaryBlue : AppTheme.muted,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
       ),
       side: BorderSide(
-        color: isSelected ? AppTheme.primaryBlue : const Color(0xFFDCE6F5),
+        color: isSelected ? AppTheme.primaryBlue : AppTheme.border,
       ),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
     );
@@ -418,7 +418,7 @@ class _SummaryCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               title,
-              style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+              style: const TextStyle(color: AppTheme.muted, fontSize: 11),
             ),
           ],
         ),
@@ -459,7 +459,7 @@ class _HistoryCard extends StatelessWidget {
                   width: 44,
                   height: 44,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFE8F1FF),
+                    color: AppTheme.softBlue,
                     borderRadius: BorderRadius.circular(13),
                   ),
                   child: const Icon(
@@ -487,7 +487,7 @@ class _HistoryCard extends StatelessWidget {
                       Text(
                         '${item.location} • ${item.entryDate}',
                         style: const TextStyle(
-                          color: Colors.blueGrey,
+                          color: AppTheme.muted,
                           fontSize: 11,
                         ),
                       ),
@@ -569,12 +569,12 @@ class _TimeInfo extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, color: Colors.blueGrey, size: 16),
+            Icon(icon, color: AppTheme.muted, size: 16),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
                 label,
-                style: const TextStyle(color: Colors.blueGrey, fontSize: 11),
+                style: const TextStyle(color: AppTheme.muted, fontSize: 11),
               ),
             ),
           ],

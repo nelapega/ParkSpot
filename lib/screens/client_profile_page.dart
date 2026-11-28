@@ -6,6 +6,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/soft_ui.dart';
 import '../services/auth_service.dart';
 import '../services/stnk_storage_service.dart';
 
@@ -201,7 +202,7 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
       future: _profileFuture,
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(child: CircularProgressIndicator());
+          return _buildProfileSkeleton();
         }
 
         if (snapshot.hasError) {
@@ -252,7 +253,7 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
 
               const Text(
                 'Informasi akun dan kendaraan kamu.',
-                style: TextStyle(fontSize: 13, color: Colors.blueGrey),
+                style: TextStyle(fontSize: 13, color: AppTheme.muted),
               ),
 
               const SizedBox(height: 22),
@@ -261,12 +262,9 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
               Container(
                 padding: const EdgeInsets.all(22),
                 decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [Color(0xFF1976D2), Color(0xFF1565C0)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                  borderRadius: BorderRadius.circular(20),
+                  gradient: AppTheme.primaryGradient,
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: AppTheme.softShadow,
                 ),
                 child: Row(
                   children: [
@@ -388,38 +386,48 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
                         ),
                       ),
 
-                      if (_showStnk && _stnkUrl != null) ...[
-                        const SizedBox(height: 14),
-                        ClipRRect(
-                          borderRadius: BorderRadius.circular(12),
-                          child: Image.network(
-                            _stnkUrl!,
-                            width: double.infinity,
-                            fit: BoxFit.contain,
-                            loadingBuilder: (context, child, progress) {
-                              if (progress == null) return child;
+                      AnimatedSize(
+                        duration: const Duration(milliseconds: 320),
+                        curve: Curves.easeOutCubic,
+                        child: _showStnk && _stnkUrl != null
+                            ? Padding(
+                                padding: const EdgeInsets.only(top: 14),
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(12),
+                                  child: Image.network(
+                                    _stnkUrl!,
+                                    width: double.infinity,
+                                    fit: BoxFit.contain,
+                                    loadingBuilder:
+                                        (context, child, progress) {
+                                      if (progress == null) return child;
 
-                              return const SizedBox(
-                                height: 180,
-                                child: Center(
-                                  child: CircularProgressIndicator(),
+                                      return const SizedBox(
+                                        height: 180,
+                                        child: Center(
+                                          child:
+                                              CircularProgressIndicator(),
+                                        ),
+                                      );
+                                    },
+                                    errorBuilder: (context, error, stack) {
+                                      return Container(
+                                        height: 160,
+                                        alignment: Alignment.center,
+                                        color: const Color(0xFFF1F5FA),
+                                        child: const Text(
+                                          'Foto STNK gagal ditampilkan.',
+                                          style: TextStyle(
+                                            color: AppTheme.muted,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                  ),
                                 ),
-                              );
-                            },
-                            errorBuilder: (context, error, stack) {
-                              return Container(
-                                height: 160,
-                                alignment: Alignment.center,
-                                color: const Color(0xFFF1F5FA),
-                                child: const Text(
-                                  'Foto STNK gagal ditampilkan.',
-                                  style: TextStyle(color: Colors.blueGrey),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                      ],
+                              )
+                            : const SizedBox.shrink(),
+                      ),
                     ],
                   ),
                 ),
@@ -462,13 +470,61 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
               const Center(
                 child: Text(
                   'ParkSpot • Smart Parking for Campus',
-                  style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                  style: TextStyle(fontSize: 11, color: AppTheme.muted),
                 ),
               ),
             ],
           ),
         );
       },
+    );
+  }
+
+  Widget _buildProfileSkeleton() {
+    return ListView(
+      padding: const EdgeInsets.all(20),
+      children: [
+        const SoftShimmer(width: 140, height: 24),
+        const SizedBox(height: 10),
+        const SoftShimmer(width: 220, height: 12),
+        const SizedBox(height: 22),
+        Container(
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: AppTheme.border),
+          ),
+          child: Row(
+            children: const [
+              SoftShimmer(
+                width: 68,
+                height: 68,
+                borderRadius: BorderRadius.all(Radius.circular(34)),
+              ),
+              SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SoftShimmer(width: 150, height: 16),
+                    SizedBox(height: 8),
+                    SoftShimmer(width: 90, height: 11),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 25),
+        for (int i = 0; i < 4; i++) ...[
+          const SoftShimmer(
+            height: 72,
+            borderRadius: BorderRadius.all(Radius.circular(18)),
+          ),
+          const SizedBox(height: 12),
+        ],
+      ],
     );
   }
 
@@ -489,7 +545,7 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: Colors.blueGrey, fontSize: 12),
+              style: const TextStyle(color: AppTheme.muted, fontSize: 12),
             ),
             const SizedBox(height: 16),
             FilledButton.icon(
@@ -521,14 +577,14 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
         leading: Container(
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
-            color: const Color(0xFFE8F1FF),
+            color: AppTheme.softBlue,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Icon(icon, color: AppTheme.primaryBlue),
         ),
         title: Text(
           label,
-          style: const TextStyle(fontSize: 12, color: Colors.blueGrey),
+          style: const TextStyle(fontSize: 12, color: AppTheme.muted),
         ),
         subtitle: Padding(
           padding: const EdgeInsets.only(top: 4),
@@ -763,10 +819,11 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
         backgroundColor: AppTheme.background,
         title: const Text('Edit Profil'),
       ),
-      body: SafeArea(
-        child: Form(
-          key: _formKey,
-          child: ListView(
+      body: SoftPageBackground(
+        child: SafeArea(
+          child: Form(
+            key: _formKey,
+            child: ListView(
             padding: const EdgeInsets.all(20),
             children: [
               const Text(
@@ -782,7 +839,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
 
               const Text(
                 'Perbarui informasi akun dan kendaraan kamu.',
-                style: TextStyle(color: Colors.blueGrey, fontSize: 13),
+                style: TextStyle(color: AppTheme.muted, fontSize: 13),
               ),
 
               const SizedBox(height: 25),
@@ -836,7 +893,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
 
               const Text(
                 'Perubahan email membutuhkan verifikasi melalui tautan yang dikirim Firebase.',
-                style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                style: TextStyle(fontSize: 11, color: AppTheme.muted),
               ),
 
               const SizedBox(height: 20),
@@ -846,7 +903,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEAF1FA),
+                  color: AppTheme.softBlue,
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Row(
@@ -866,7 +923,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                     const Spacer(),
                     const Text(
                       'Tidak dapat diubah',
-                      style: TextStyle(fontSize: 10, color: Colors.blueGrey),
+                      style: TextStyle(fontSize: 10, color: AppTheme.muted),
                     ),
                   ],
                 ),
@@ -902,7 +959,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                 decoration: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(15),
-                  border: Border.all(color: Colors.blueGrey.shade200),
+                  border: Border.all(color: AppTheme.border),
                 ),
                 child: Column(
                   children: [
@@ -920,7 +977,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                       const Icon(
                         Icons.file_present_outlined,
                         size: 55,
-                        color: Colors.blueGrey,
+                        color: AppTheme.muted,
                       ),
 
                     const SizedBox(height: 12),
@@ -929,7 +986,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                       _newStnkImage?.name ?? 'Belum ada foto STNK baru',
                       textAlign: TextAlign.center,
                       style: const TextStyle(
-                        color: Colors.blueGrey,
+                        color: AppTheme.muted,
                         fontSize: 12,
                       ),
                     ),
@@ -950,7 +1007,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
 
                     const Text(
                       'JPG atau PNG, maksimal 5 MB.',
-                      style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                      style: TextStyle(fontSize: 11, color: AppTheme.muted),
                     ),
 
                     const SizedBox(height: 5),
@@ -958,7 +1015,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                     const Text(
                       'Foto lama tetap digunakan jika kamu tidak memilih foto baru.',
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                      style: TextStyle(fontSize: 11, color: AppTheme.muted),
                     ),
                   ],
                 ),
@@ -992,12 +1049,13 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
               const Center(
                 child: Text(
                   'ParkSpot • Smart Parking for Campus',
-                  style: TextStyle(fontSize: 11, color: Colors.blueGrey),
+                  style: TextStyle(fontSize: 11, color: AppTheme.muted),
                 ),
               ),
             ],
           ),
         ),
+      ),
       ),
     );
   }
