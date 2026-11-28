@@ -1,189 +1,155 @@
-
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
-import '../theme/app_theme.dart';
-import '../widgets/soft_ui.dart';
 import 'client_login_page.dart';
 import 'admin_login_page.dart';
 
+/// ============================================================================
+/// HALAMAN WELCOME DENGAN ANIMASI MOTOR INTERAKTIF DI JALAN ASPAL DIAGONAL
+/// ============================================================================
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.background,
-      body: SoftPageBackground(
+      backgroundColor: const Color(0xFFF7FAFD),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFF8FBFE),
+              Color(0xFFEFF5FC),
+            ],
+          ),
+        ),
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 24,
-                vertical: 32,
+          child: Column(
+            children: [
+              // ── 1. AREA ATAS: ANIMASI PENGENDARA MOTOR DI JALUR ASPAL (LEBAR PENUH) ──
+              const SizedBox(
+                height: 270,
+                width: double.infinity,
+                child: MotorcycleStage(),
               ),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    // Logo dan identitas aplikasi
-                    FadeSlideIn(
-                      child: Center(
-                        child: Column(
-                          children: [
-                            Container(
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.72),
-                                borderRadius: BorderRadius.circular(34),
-                                border: Border.all(
-                                  color: Colors.white.withValues(alpha: 0.9),
-                                ),
-                                boxShadow: AppTheme.softShadow,
-                              ),
-                              child: Image.asset(
-                                'assets/images/parkspot_logo.png',
-                                width: 108,
-                                height: 108,
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                            const SizedBox(height: 14),
-                            Text(
-                              'ParkSpot',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .headlineMedium
-                                  ?.copyWith(
-                                    color: AppTheme.darkBlue,
-                                    fontWeight: FontWeight.w900,
-                                    letterSpacing: 0.4,
-                                  ),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              'Smart Parking for Campus',
-                              style: Theme.of(context)
-                                  .textTheme
-                                  .bodyMedium
-                                  ?.copyWith(
-                                    color: AppTheme.muted,
-                                  ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ),
 
-                    const SizedBox(height: 30),
-
-                    // Judul halaman
-                    FadeSlideIn(
-                      delay: const Duration(milliseconds: 120),
+              // ── 2. AREA TENGAH & BAWAH: TEKS SAMBUTAN & TOMBOL (CENTERED) ──
+              Expanded(
+                child: Center(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.symmetric(horizontal: 26),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 420),
                       child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisAlignment: MainAxisAlignment.center,
                         children: [
+                          // ── JUDUL UTAMA ──
                           Text(
-                            'Parkir Lebih Mudah',
-                            style: Theme.of(context)
-                                .textTheme
-                                .headlineSmall
-                                ?.copyWith(
-                                  color: AppTheme.darkBlue,
-                                  fontWeight: FontWeight.w700,
-                                ),
+                            'Selamat Datang di ParkSpot!',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w700,
+                              color: const Color(0xFF0C223E),
+                              letterSpacing: 0.2,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+
+                          // ── SUBJUDUL / TAGLINE ──
+                          Text(
+                            'Smart Parking for Campus',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.poppins(
+                              fontSize: 14,
+                              fontWeight: FontWeight.w600,
+                              color: const Color(0xFF1976D2),
+                              letterSpacing: 0.3,
+                            ),
                           ),
                           const SizedBox(height: 10),
-                          Text(
-                            'Cek ketersediaan parkir sebelum berangkat '
-                            'ke kampus. Temukan slot parkir ICT dan PU '
-                            'dengan lebih praktis.',
-                            style: Theme.of(context)
-                                .textTheme
-                                .bodyMedium
-                                ?.copyWith(
-                                  color: AppTheme.muted,
-                                  height: 1.7,
-                                ),
+
+                          // ── DESKRIPSI ──
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            child: Text(
+                              'Solusi parkir pintar untuk lingkungan kampus yang lebih tertib dan nyaman.',
+                              textAlign: TextAlign.center,
+                              style: GoogleFonts.poppins(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w400,
+                                color: const Color(0xFF536780),
+                                height: 1.45,
+                              ),
+                            ),
                           ),
+
+                          const SizedBox(height: 32),
+
+                          // ── DUA TOMBOL AKSI UTAMA (USER & ADMIN) ──
+                          Column(
+                            children: [
+                              // Tombol Masuk sebagai User
+                              _WelcomePillButton(
+                                label: 'Masuk sebagai User',
+                                icon: Icons.person_outline_rounded,
+                                isPrimary: true,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const ClientLoginPage(),
+                                    ),
+                                  );
+                                },
+                              ),
+
+                              const SizedBox(height: 14),
+
+                              // Tombol Masuk sebagai Admin
+                              _WelcomePillButton(
+                                label: 'Masuk sebagai Admin',
+                                icon: Icons.shield_outlined,
+                                isPrimary: false,
+                                onTap: () {
+                                  Navigator.push(
+                                    context,
+                                    MaterialPageRoute(
+                                      builder: (context) =>
+                                          const AdminLoginPage(),
+                                    ),
+                                  );
+                                },
+                              ),
+                            ],
+                          ),
+
+                          const SizedBox(height: 20),
                         ],
                       ),
                     ),
-
-                    const SizedBox(height: 28),
-
-                    // Pilihan Client
-                    FadeSlideIn(
-                      delay: const Duration(milliseconds: 220),
-                      child: PressableScale(
-                        child: _WelcomeModeCard(
-                          icon: Icons.person_rounded,
-                          title: 'Client',
-                          description:
-                              'Mahasiswa dan dosen dapat melihat slot, '
-                              'scan QR, dan melihat riwayat parkir.',
-                          buttonLabel: 'Masuk sebagai Client',
-                          isPrimary: true,
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    const ClientLoginPage(),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 16),
-
-                    // Pilihan Admin
-                    FadeSlideIn(
-                      delay: const Duration(milliseconds: 320),
-                      child: PressableScale(
-                        child: _WelcomeModeCard(
-                          icon: Icons.shield_rounded,
-                          title: 'Admin / Satpam',
-                          description:
-                              'Pantau kondisi parkiran ICT dan PU '
-                              'serta aktivitas kendaraan.',
-                          buttonLabel: 'Masuk sebagai Admin',
-                          isPrimary: false,
-                          onPressed: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (context) =>
-                                    const AdminLoginPage(),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    ),
-
-                    const SizedBox(height: 28),
-
-                    FadeSlideIn(
-                      delay: const Duration(milliseconds: 420),
-                      child: Center(
-                        child: Text(
-                          'ParkSpot © 2026',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodySmall
-                              ?.copyWith(
-                                color: AppTheme.muted,
-                              ),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+
+              // ── 3. FOOTER COPYRIGHT ──
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Text(
+                  'ParkSpot © 2026',
+                  style: GoogleFonts.poppins(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w400,
+                    color: const Color(0xFF8A9BAE),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -191,105 +157,471 @@ class WelcomePage extends StatelessWidget {
   }
 }
 
-class _WelcomeModeCard extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String description;
-  final String buttonLabel;
-  final bool isPrimary;
-  final VoidCallback onPressed;
+/// ============================================================================
+/// WIDGET STAGE ANIMASI MOTOR BERANTAI (LOOPING 3 FASE)
+/// ============================================================================
+class MotorcycleStage extends StatefulWidget {
+  const MotorcycleStage({super.key});
 
-  const _WelcomeModeCard({
-    required this.icon,
-    required this.title,
-    required this.description,
-    required this.buttonLabel,
-    required this.isPrimary,
-    required this.onPressed,
-  });
+  @override
+  State<MotorcycleStage> createState() => _MotorcycleStageState();
+}
+
+class _MotorcycleStageState extends State<MotorcycleStage>
+    with TickerProviderStateMixin {
+  // ── KONTROLER ANIMASI BERANTAI (TOTAL 6.2 DETIK) ──
+  // Fase 1: Melaju Masuk & Mengerem (~1.8 detik) -> interval [0.00 .. 0.29]
+  // Fase 2: Diam / Idle Mesin Menyala (~3.2 detik) -> interval [0.29 .. 0.81]
+  // Fase 3: Tancap Gas Keluar Layar (~1.2 detik) -> interval [0.81 .. 1.00]
+  late final AnimationController _mainController;
+
+  // Kontroler getaran idle (bobbing mesin) berulang cepat
+  late final AnimationController _idleBobbingController;
+
+  // List partikel asap & debu aktif
+  final List<_SmokeParticle> _particles = [];
+  final math.Random _random = math.Random();
+  double _lastSmokeSpawnTime = 0.0;
+
+  static const double _phase1End = 0.29; // ~1.8 detik
+  static const double _phase2End = 0.81; // ~3.2 detik (total 5.0s)
+
+  @override
+  void initState() {
+    super.initState();
+
+    _mainController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 6200),
+    );
+
+    _idleBobbingController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 140),
+    )..repeat(reverse: true);
+
+    _mainController.addListener(_updateParticles);
+
+    // Loop otomatis tanpa henti: setelah Fase 3 selesai langsung ulang Fase 1
+    _mainController.addStatusListener((status) {
+      if (status == AnimationStatus.completed) {
+        _particles.clear();
+        _mainController.forward(from: 0.0);
+      }
+    });
+
+    _mainController.forward();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // Precache kedua gambar agar transisi animasi mulus tanpa flicker
+    precacheImage(const AssetImage('assets/images/bg_parkir.png'), context);
+    precacheImage(const AssetImage('assets/images/motor_rider.png'), context);
+  }
+
+  @override
+  void dispose() {
+    _mainController.removeListener(_updateParticles);
+    _mainController.dispose();
+    _idleBobbingController.dispose();
+    super.dispose();
+  }
+
+  // ── SISTEM PARTIKEL ASAP & DEBU MENGIKUTI FASE ──
+  void _updateParticles() {
+    final double value = _mainController.value;
+
+    for (int i = _particles.length - 1; i >= 0; i--) {
+      _particles[i].update();
+      if (_particles[i].isDead) {
+        _particles.removeAt(i);
+      }
+    }
+
+    if (value <= _phase1End) {
+      // Fase 1: Semburan debu & asap tebal di belakang roda saat meluncur
+      if (value - _lastSmokeSpawnTime > 0.014) {
+        _lastSmokeSpawnTime = value;
+        _spawnTireDust(isHeavy: true);
+      }
+    } else if (value <= _phase2End) {
+      // Fase 2: Kepulan asap knalpot tipis berkala saat mesin idle
+      if (value - _lastSmokeSpawnTime > 0.048) {
+        _lastSmokeSpawnTime = value;
+        _spawnExhaustPuff();
+      }
+    } else {
+      // Fase 3: Asap knalpot tebal saat tancap gas berakselerasi
+      if (value - _lastSmokeSpawnTime > 0.012) {
+        _lastSmokeSpawnTime = value;
+        _spawnTireDust(isHeavy: true);
+      }
+    }
+  }
+
+  void _spawnTireDust({required bool isHeavy}) {
+    _particles.add(
+      _SmokeParticle(
+        offset: Offset(
+          44.0 + (_random.nextDouble() * 10 - 5),
+          38.0 + (_random.nextDouble() * 8 - 4),
+        ),
+        velocity: Offset(
+          2.0 + _random.nextDouble() * 2.2,
+          -0.8 + (_random.nextDouble() * 1.4 - 0.7),
+        ),
+        radius: 6.0 + _random.nextDouble() * 5.0,
+        maxRadius: 28.0 + _random.nextDouble() * 10.0,
+        color: Color.fromRGBO(
+          220 + _random.nextInt(25),
+          226 + _random.nextInt(20),
+          238,
+          0.70,
+        ),
+        lifespan: isHeavy ? 0.040 : 0.028,
+      ),
+    );
+  }
+
+  void _spawnExhaustPuff() {
+    _particles.add(
+      _SmokeParticle(
+        offset: Offset(
+          50.0 + (_random.nextDouble() * 4 - 2),
+          32.0 + (_random.nextDouble() * 4 - 2),
+        ),
+        velocity: Offset(
+          1.0 + _random.nextDouble() * 0.9,
+          -1.2 - _random.nextDouble() * 0.8, // melayang ke atas-belakang
+        ),
+        radius: 4.5 + _random.nextDouble() * 3.0,
+        maxRadius: 18.0 + _random.nextDouble() * 6.0,
+        color: const Color(0x66CFDCEE),
+        lifespan: 0.025,
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: AppTheme.cardWhite,
-      elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppTheme.border),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 52,
-                  height: 52,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        AppTheme.softBlue,
-                        AppTheme.softBlueStrong.withValues(alpha: 0.8),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Icon(
-                    icon,
-                    color: AppTheme.primaryBlue,
-                    size: 28,
-                  ),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        title,
-                        style: Theme.of(context)
-                            .textTheme
-                            .titleMedium
-                            ?.copyWith(
-                              color: AppTheme.darkBlue,
-                              fontWeight: FontWeight.w700,
-                            ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        description,
-                        style: Theme.of(context)
-                            .textTheme
-                            .bodySmall
-                            ?.copyWith(
-                              color: AppTheme.muted,
-                              height: 1.5,
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 18),
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double stageW = constraints.maxWidth;
+        final double stageH = constraints.maxHeight;
 
-            SizedBox(
-              width: double.infinity,
-              child: isPrimary
-                  ? FilledButton(
-                      onPressed: onPressed,
-                      child: Text(buttonLabel),
-                    )
-                  : OutlinedButton(
-                      onPressed: onPressed,
-                      child: Text(buttonLabel),
+        // Titik tengah pemberhentian motor di atas aspal
+        final double centerStopX = stageW * 0.50 - 75.0;
+        final double centerStopY = stageH * 0.50 - 90.0;
+
+        return Stack(
+          clipBehavior: Clip.none, // Memungkinkan motor melaju masuk & keluar layar tanpa terpotong
+          alignment: Alignment.center,
+          children: [
+            // ── 1. LAYER DASAR: JALAN ASPAL DIAGONAL DENGAN UJUNG MEMUDAR (bg_parkir.png) ──
+            Positioned(
+              top: -10,
+              bottom: -10,
+              child: Image.asset(
+                'assets/images/bg_parkir.png',
+                height: stageH + 20,
+                fit: BoxFit.contain,
+                alignment: Alignment.center,
+              ),
+            ),
+
+            // ── 2. LAYER ANIMASI MOTOR & PARTIKEL BERGERAK ──
+            AnimatedBuilder(
+              animation: Listenable.merge([
+                _mainController,
+                _idleBobbingController,
+              ]),
+              builder: (context, _) {
+                final double t = _mainController.value;
+
+                double posX = centerStopX;
+                double posY = centerStopY;
+                double scale = 1.0;
+                double rotation = 0.0;
+                bool showSpeedLines = false;
+
+                if (t <= _phase1End) {
+                  // ─────────────────────────────────────────────────────────
+                  // 🏁 FASE 1: MELAJU MASUK & MENGEREM (~1.8 detik)
+                  // Meluncur dari luar layar kanan-atas ke tengah aspal
+                  // ─────────────────────────────────────────────────────────
+                  final double phaseProgress =
+                      Curves.easeOutCubic.transform(t / _phase1End);
+
+                  // Muncul menyerong dari luar batas kanan-atas layar
+                  final double startX = centerStopX + stageW * 0.65;
+                  final double startY = centerStopY - stageH * 0.65;
+
+                  posX = startX + (centerStopX - startX) * phaseProgress;
+                  posY = startY + (centerStopY - startY) * phaseProgress;
+
+                  // Efek perspektif kamera (mendekat membesar proporsional)
+                  scale = 0.76 + (0.24 * phaseProgress);
+
+                  // Suspensi depan mengerem menunduk halus
+                  if (phaseProgress > 0.65) {
+                    final double brakeDip =
+                        math.sin((phaseProgress - 0.65) / 0.35 * math.pi);
+                    rotation = -0.045 * brakeDip;
+                  }
+                  showSpeedLines = phaseProgress < 0.85;
+                } else if (t <= _phase2End) {
+                  // ─────────────────────────────────────────────────────────
+                  // 🛑 FASE 2: DIAM / IDLE MESIN MENYALA (~3.2 detik)
+                  // Getaran halus mesin (bobbing Y-axis 3-4 px)
+                  // ─────────────────────────────────────────────────────────
+                  final double bobbing =
+                      math.sin(_idleBobbingController.value * math.pi) * 3.4;
+
+                  posX = centerStopX;
+                  posY = centerStopY + bobbing;
+                  rotation = (_idleBobbingController.value - 0.5) * 0.008;
+                  scale = 1.0;
+                  showSpeedLines = false;
+                } else {
+                  // ─────────────────────────────────────────────────────────
+                  // 🚀 FASE 3: TANCAP GAS KELUAR (~1.2 detik)
+                  // Berakselerasi menyerong ke arah kiri-bawah keluar layar
+                  // ─────────────────────────────────────────────────────────
+                  final double phaseProgress = Curves.easeInCubic
+                      .transform((t - _phase2End) / (1.0 - _phase2End));
+
+                  final double endX = centerStopX - stageW * 0.70;
+                  final double endY = centerStopY + stageH * 0.70;
+
+                  posX = centerStopX + (endX - centerStopX) * phaseProgress;
+                  posY = centerStopY + (endY - centerStopY) * phaseProgress;
+
+                  // Membesar saat meluncur mendekat ke arah depan kamera
+                  scale = 1.0 + (0.35 * phaseProgress);
+
+                  // Hentakan tarikan gas (suspensi mendongak sedikit ke belakang)
+                  rotation = 0.05 * math.sin(phaseProgress * math.pi);
+                  showSpeedLines = true;
+                }
+
+                return Stack(
+                  clipBehavior: Clip.none,
+                  children: [
+                    // PARTIKEL ASAP & SPEED LINES (DI BELAKANG MOTOR)
+                    Positioned(
+                      left: posX,
+                      top: posY,
+                      child: CustomPaint(
+                        size: const Size(150, 180),
+                        painter: _SmokeAndSpeedLinesPainter(
+                          particles: _particles,
+                          origin: const Offset(75, 90),
+                          showSpeedLines: showSpeedLines,
+                        ),
+                      ),
                     ),
+
+                    // PENGENDARA MOTOR (motor_rider.png)
+                    Positioned(
+                      left: posX,
+                      top: posY,
+                      child: Transform.rotate(
+                        angle: rotation,
+                        child: Transform.scale(
+                          scale: scale,
+                          child: Image.asset(
+                            'assets/images/motor_rider.png',
+                            width: 150,
+                            height: 180,
+                            fit: BoxFit.contain,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                );
+              },
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+/// ============================================================================
+/// MODEL PARTIKEL ASAP & DEBU
+/// ============================================================================
+class _SmokeParticle {
+  Offset offset;
+  final Offset velocity;
+  final double radius;
+  final double maxRadius;
+  final Color color;
+  final double lifespan;
+  double age = 0.0;
+
+  _SmokeParticle({
+    required this.offset,
+    required this.velocity,
+    required this.radius,
+    required this.maxRadius,
+    required this.color,
+    required this.lifespan,
+  });
+
+  void update() {
+    offset += velocity;
+    age += lifespan;
+  }
+
+  bool get isDead => age >= 1.0;
+  double get currentRadius => radius + (maxRadius - radius) * age;
+  double get currentOpacity => (1.0 - age).clamp(0.0, 1.0);
+}
+
+/// ============================================================================
+/// CUSTOM PAINTER UNTUK GUMPALAN ASAP & GARIS KECEPATAN (SPEED LINES)
+/// ============================================================================
+class _SmokeAndSpeedLinesPainter extends CustomPainter {
+  final List<_SmokeParticle> particles;
+  final Offset origin;
+  final bool showSpeedLines;
+
+  _SmokeAndSpeedLinesPainter({
+    required this.particles,
+    required this.origin,
+    required this.showSpeedLines,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // 1. Gambar Garis Kecepatan (Speed Lines) saat Fase 1 & 3
+    if (showSpeedLines) {
+      final linePaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.60)
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round;
+
+      final lineOffsets = [
+        const Offset(52, -10),
+        const Offset(62, 6),
+        const Offset(72, 22),
+        const Offset(58, -24),
+      ];
+
+      for (int i = 0; i < lineOffsets.length; i++) {
+        final start = origin + lineOffsets[i];
+        final end = start + Offset(34.0 + (i * 5), -14.0 - (i * 2));
+        canvas.drawLine(start, end, linePaint);
+      }
+    }
+
+    // 2. Gambar Gumpalan Asap & Debu Roda
+    for (final p in particles) {
+      final particleCenter = origin + p.offset;
+
+      final paint = Paint()
+        ..color = p.color.withValues(alpha: p.color.a * p.currentOpacity)
+        ..style = PaintingStyle.fill;
+
+      canvas.drawCircle(particleCenter, p.currentRadius, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SmokeAndSpeedLinesPainter oldDelegate) => true;
+}
+
+/// ============================================================================
+/// WIDGET TOMBOL PILL DENGAN EFEK SENTUH (PRESSABLE SCALE)
+/// ============================================================================
+class _WelcomePillButton extends StatefulWidget {
+  final String label;
+  final IconData icon;
+  final bool isPrimary;
+  final VoidCallback onTap;
+
+  const _WelcomePillButton({
+    required this.label,
+    required this.icon,
+    required this.isPrimary,
+    required this.onTap,
+  });
+
+  @override
+  State<_WelcomePillButton> createState() => _WelcomePillButtonState();
+}
+
+class _WelcomePillButtonState extends State<_WelcomePillButton> {
+  bool _isPressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    const primaryBlue = Color(0xFF1E78FF);
+    const darkNavy = Color(0xFF0C223E);
+
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _isPressed = true),
+      onTapUp: (_) {
+        setState(() => _isPressed = false);
+        widget.onTap();
+      },
+      onTapCancel: () => setState(() => _isPressed = false),
+      child: AnimatedScale(
+        scale: _isPressed ? 0.97 : 1.0,
+        duration: const Duration(milliseconds: 120),
+        curve: Curves.easeInOut,
+        child: Container(
+          width: double.infinity,
+          height: 54,
+          decoration: BoxDecoration(
+            color: widget.isPrimary ? primaryBlue : Colors.white,
+            borderRadius: BorderRadius.circular(28),
+            border: widget.isPrimary
+                ? null
+                : Border.all(color: darkNavy, width: 1.6),
+            boxShadow: widget.isPrimary
+                ? [
+                    BoxShadow(
+                      color: primaryBlue.withValues(alpha: 0.28),
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ]
+                : [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.03),
+                      blurRadius: 8,
+                      offset: const Offset(0, 3),
+                    ),
+                  ],
+          ),
+          child: Row(
+            children: [
+              const SizedBox(width: 22),
+              Icon(
+                widget.icon,
+                color: widget.isPrimary ? Colors.white : darkNavy,
+                size: 20,
+              ),
+              Expanded(
+                child: Text(
+                  widget.label,
+                  textAlign: TextAlign.center,
+                  style: GoogleFonts.poppins(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: widget.isPrimary ? Colors.white : darkNavy,
+                    letterSpacing: 0.2,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 42),
+            ],
+          ),
         ),
       ),
     );

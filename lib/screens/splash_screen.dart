@@ -46,17 +46,11 @@ class _SplashScreenState extends State<SplashScreen>
     );
 
     _scaleAnimation = Tween<double>(begin: 0.88, end: 1.0).animate(
-      CurvedAnimation(
-        parent: _entranceController,
-        curve: Curves.easeOutBack,
-      ),
+      CurvedAnimation(parent: _entranceController, curve: Curves.easeOutBack),
     );
 
     _slideAnimation = Tween<double>(begin: 18.0, end: 0.0).animate(
-      CurvedAnimation(
-        parent: _entranceController,
-        curve: Curves.easeOutCubic,
-      ),
+      CurvedAnimation(parent: _entranceController, curve: Curves.easeOutCubic),
     );
 
     // Animasi mengambang / pulsing lembut logo
@@ -79,10 +73,7 @@ class _SplashScreenState extends State<SplashScreen>
         pageBuilder: (context, animation, secondaryAnimation) =>
             const WelcomePage(),
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
-          return FadeTransition(
-            opacity: animation,
-            child: child,
-          );
+          return FadeTransition(opacity: animation, child: child);
         },
         transitionDuration: const Duration(milliseconds: 600),
       ),
@@ -138,7 +129,6 @@ class _SplashScreenState extends State<SplashScreen>
                   final floatOffset =
                       math.sin(_floatingController.value * math.pi) * 4.0;
                   // Pulse halus untuk glow
-                  final glowPulse = 0.85 + (_floatingController.value * 0.25);
 
                   return FadeTransition(
                     opacity: _fadeAnimation,
@@ -173,8 +163,12 @@ class _SplashScreenState extends State<SplashScreen>
                                   shape: BoxShape.circle,
                                   gradient: RadialGradient(
                                     colors: [
-                                      const Color(0xFF2979FF).withValues(alpha: 0.35),
-                                      const Color(0xFF2979FF).withValues(alpha: 0.0),
+                                      const Color(
+                                        0xFF2979FF,
+                                      ).withValues(alpha: 0.35),
+                                      const Color(
+                                        0xFF2979FF,
+                                      ).withValues(alpha: 0.0),
                                     ],
                                   ),
                                 ),
