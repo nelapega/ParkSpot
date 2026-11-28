@@ -212,17 +212,17 @@ class _MotorcycleStageState extends State<MotorcycleStage>
   void _spawnSmoke() {
     _particles.add(_Particle(
       offset: Offset(
-        48.0 + (_rng.nextDouble() * 10 - 5),
-        70.0 + (_rng.nextDouble() * 8 - 4),
+        105.0 + (_rng.nextDouble() * 12 - 6),
+        115.0 + (_rng.nextDouble() * 8 - 4),
       ),
       velocity: Offset(
-        1.6 + _rng.nextDouble() * 1.2,
-        -0.2 + _rng.nextDouble() * 0.4,
+        2.2 + _rng.nextDouble() * 1.5,
+        -0.6 + (_rng.nextDouble() * 0.6 - 0.3),
       ),
       startRadius: 4.0,
-      endRadius: 18.0 + _rng.nextDouble() * 8,
-      color: Color.fromRGBO(220, 225, 240, 0.5),
-      lifespan: 0.020,
+      endRadius: 20.0 + _rng.nextDouble() * 10,
+      color: const Color.fromRGBO(210, 220, 235, 0.5),
+      lifespan: 0.022,
     ));
   }
 
@@ -238,17 +238,23 @@ class _MotorcycleStageState extends State<MotorcycleStage>
         const double mH = 165.0;
 
         // ── Posisi berhenti di tengah, roda duduk di atas aspal ──
-        // roadSurfaceY = titik tengah-bawah aspal saat motor di posisi stop (X ~42%)
-        // Di X=42% layar, permukaan aspal berada di interpolasi antara bottomY1 & bottomY2
-        // interpolasi: bottomY1 + (bottomY2 - bottomY1) * 0.42 = 0.98 + (0.72-0.98)*0.42 = ~0.87 H
-        // Namun karena top-line juga miring, tengah jalan di X=42% ≈ 0.80 H
-        final double roadSurfaceY = H * 0.80; // permukaan tengah aspal di titik stop
         final double stopX = W * 0.42 - mW / 2;
-        final double stopY = roadSurfaceY - mH + 8; // roda tepat di aspal
+        final double stopY = H * 0.80 - mH + 8; // roda tepat di aspal pada titik stop
 
-        // masuk dari kanan, keluar ke kiri
+        // ── Kemiringan jalur aspal diagonal ──
+        // Kiri (X=0): tengah jalan = (0.98 + 0.72) / 2 * H = 0.85 * H
+        // Kanan (X=W): tengah jalan = (0.72 + 0.42) / 2 * H = 0.57 * H
+        final double midY1 = (0.98 + 0.72) / 2 * H;
+        final double midY2 = (0.72 + 0.42) / 2 * H;
+        final double slope = (midY2 - midY1) / W; // negatif: semakin ke kanan semakin ke atas
+        final double roadAngle = math.atan2(midY2 - midY1, W);
+
+        // Masuk dari kanan-atas, keluar ke kiri-bawah mengikuti kemiringan aspal
         final double startX = W + mW * 0.2;
+        final double startY = stopY + slope * (startX - stopX);
+
         final double endX = -mW * 1.2;
+        final double endY = stopY + slope * (endX - stopX);
 
         return AnimatedBuilder(
           animation: Listenable.merge([_main, _bob]),
@@ -262,12 +268,12 @@ class _MotorcycleStageState extends State<MotorcycleStage>
             double opacity = 1.0;
             bool speedLines = false;
 
-            // ── FASE 1: masuk & rem ──
+            // ── FASE 1: Masuk dari kanan-atas & mengerem di aspal ──
             if (t <= _phase1End) {
               final double p =
                   Curves.easeOutCubic.transform(t / _phase1End);
               posX = startX + (stopX - startX) * p;
-              posY = stopY;
+              posY = startY + (stopY - startY) * p;
               speedLines = p < 0.90;
               opacity = (p / 0.12).clamp(0.0, 1.0);
               if (p > 0.70) {
@@ -275,7 +281,7 @@ class _MotorcycleStageState extends State<MotorcycleStage>
                     math.sin((p - 0.70) / 0.30 * math.pi);
               }
 
-              // ── FASE 2: idle ──
+              // ── FASE 2: Idle mesin menyala di tengah jalan ──
             } else if (t <= _phase2End) {
               final double bob =
                   math.sin(_bob.value * math.pi) * 2.5;
@@ -283,12 +289,12 @@ class _MotorcycleStageState extends State<MotorcycleStage>
               posY = stopY + bob;
               rotate = (_bob.value - 0.5) * 0.005;
 
-              // ── FASE 3: tancap gas keluar ──
+              // ── FASE 3: Tancap gas melesat serong keluar ke kiri-bawah ──
             } else {
               final double p = Curves.easeInCubic
                   .transform((t - _phase2End) / (1.0 - _phase2End));
               posX = stopX + (endX - stopX) * p;
-              posY = stopY;
+              posY = stopY + (endY - stopY) * p;
               scale = 1.0 + 0.03 * p;
               speedLines = true;
               opacity =
@@ -321,19 +327,22 @@ class _MotorcycleStageState extends State<MotorcycleStage>
                     ),
                   ),
 
-                // 3. BAYANGAN BAWAH MOTOR
+                // 3. BAYANGAN BAWAH MOTOR MENGIKUTI POSISI RODA
                 if (opacity > 0.01)
                   Positioned(
                     left: posX + mW * 0.15,
-                    top: roadSurfaceY - 4,
+                    top: posY + mH - 12,
                     width: mW * 0.70,
                     height: 8,
                     child: Opacity(
                       opacity: opacity * 0.35,
-                      child: Container(
-                        decoration: BoxDecoration(
-                          color: const Color(0xFF1B2A3A),
-                          borderRadius: BorderRadius.circular(100),
+                      child: Transform.rotate(
+                        angle: roadAngle,
+                        child: Container(
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF1B2A3A),
+                            borderRadius: BorderRadius.circular(100),
+                          ),
                         ),
                       ),
                     ),
