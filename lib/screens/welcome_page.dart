@@ -31,7 +31,7 @@ class WelcomePage extends StatelessWidget {
             children: [
               // ── 1. AREA ATAS: ANIMASI PENGENDARA MOTOR DI JALUR ASPAL (LEBAR PENUH) ──
               const SizedBox(
-                height: 270,
+                height: 300,
                 width: double.infinity,
                 child: MotorcycleStage(),
               ),
@@ -265,20 +265,21 @@ class _MotorcycleStageState extends State<MotorcycleStage>
     _particles.add(
       _SmokeParticle(
         offset: Offset(
-          44.0 + (_random.nextDouble() * 10 - 5),
-          38.0 + (_random.nextDouble() * 8 - 4),
+          // Roda belakang motor berada di kanan-bawah gambar
+          95.0 + (_random.nextDouble() * 10 - 5),
+          120.0 + (_random.nextDouble() * 8 - 4),
         ),
         velocity: Offset(
-          2.0 + _random.nextDouble() * 2.2,
-          -0.8 + (_random.nextDouble() * 1.4 - 0.7),
+          2.5 + _random.nextDouble() * 2.0,
+          0.5 + (_random.nextDouble() * 1.0 - 0.5),
         ),
-        radius: 6.0 + _random.nextDouble() * 5.0,
-        maxRadius: 28.0 + _random.nextDouble() * 10.0,
+        radius: 5.0 + _random.nextDouble() * 5.0,
+        maxRadius: 24.0 + _random.nextDouble() * 10.0,
         color: Color.fromRGBO(
+          215 + _random.nextInt(30),
           220 + _random.nextInt(25),
-          226 + _random.nextInt(20),
-          238,
-          0.70,
+          235,
+          0.72,
         ),
         lifespan: isHeavy ? 0.040 : 0.028,
       ),
@@ -289,16 +290,17 @@ class _MotorcycleStageState extends State<MotorcycleStage>
     _particles.add(
       _SmokeParticle(
         offset: Offset(
-          50.0 + (_random.nextDouble() * 4 - 2),
-          32.0 + (_random.nextDouble() * 4 - 2),
+          // Knalpot ada di bawah-belakang motor
+          105.0 + (_random.nextDouble() * 4 - 2),
+          125.0 + (_random.nextDouble() * 4 - 2),
         ),
         velocity: Offset(
-          1.0 + _random.nextDouble() * 0.9,
-          -1.2 - _random.nextDouble() * 0.8, // melayang ke atas-belakang
+          1.2 + _random.nextDouble() * 0.8,
+          -0.6 - _random.nextDouble() * 0.6,
         ),
-        radius: 4.5 + _random.nextDouble() * 3.0,
-        maxRadius: 18.0 + _random.nextDouble() * 6.0,
-        color: const Color(0x66CFDCEE),
+        radius: 4.0 + _random.nextDouble() * 2.5,
+        maxRadius: 16.0 + _random.nextDouble() * 6.0,
+        color: const Color(0x55C8D8EE),
         lifespan: 0.025,
       ),
     );
@@ -311,22 +313,33 @@ class _MotorcycleStageState extends State<MotorcycleStage>
         final double stageW = constraints.maxWidth;
         final double stageH = constraints.maxHeight;
 
-        // Titik tengah pemberhentian motor di atas aspal
-        final double centerStopX = stageW * 0.50 - 75.0;
-        final double centerStopY = stageH * 0.50 - 90.0;
+        // ── UKURAN MOTOR ──
+        const double motorW = 160.0;
+        const double motorH = 170.0;
+
+        // ── TITIK BERHENTI MOTOR: di tengah-bawah area stage, tepat di atas permukaan aspal ──
+        // Motor berhenti di titik X tengah layar, Y sekitar 60% dari tinggi stage
+        // agar terlihat benar-benar duduk di atas jalan aspal diagonal
+        final double centerStopX = stageW * 0.50 - motorW / 2;
+        final double centerStopY = stageH * 0.60 - motorH;
+
+        // ── TITIK START (kanan-atas, di luar layar mengikuti sudut jalan) ──
+        final double startX = centerStopX + stageW * 0.75;
+        final double startY = centerStopY - stageH * 0.70;
+
+        // ── TITIK END (kiri-bawah, keluar layar mengikuti sudut jalan) ──
+        final double endX = centerStopX - stageW * 0.80;
+        final double endY = centerStopY + stageH * 0.65;
 
         return Stack(
-          clipBehavior: Clip.none, // Memungkinkan motor melaju masuk & keluar layar tanpa terpotong
-          alignment: Alignment.center,
+          clipBehavior: Clip.none, // Motor bisa masuk/keluar tanpa terpotong
           children: [
-            // ── 1. LAYER DASAR: JALAN ASPAL DIAGONAL DENGAN UJUNG MEMUDAR (bg_parkir.png) ──
-            Positioned(
-              top: -10,
-              bottom: -10,
+            // ── 1. LAYER DASAR: JALAN ASPAL DIAGONAL (bg_parkir.png) ──
+            // Mengisi penuh area stage agar motor benar-benar di atas jalan
+            Positioned.fill(
               child: Image.asset(
                 'assets/images/bg_parkir.png',
-                height: stageH + 20,
-                fit: BoxFit.contain,
+                fit: BoxFit.cover,
                 alignment: Alignment.center,
               ),
             ),
@@ -349,75 +362,68 @@ class _MotorcycleStageState extends State<MotorcycleStage>
                 if (t <= _phase1End) {
                   // ─────────────────────────────────────────────────────────
                   // 🏁 FASE 1: MELAJU MASUK & MENGEREM (~1.8 detik)
-                  // Meluncur dari luar layar kanan-atas ke tengah aspal
+                  // Meluncur dari kanan-atas mengikuti sudut aspal diagonal
                   // ─────────────────────────────────────────────────────────
                   final double phaseProgress =
                       Curves.easeOutCubic.transform(t / _phase1End);
 
-                  // Muncul menyerong dari luar batas kanan-atas layar
-                  final double startX = centerStopX + stageW * 0.65;
-                  final double startY = centerStopY - stageH * 0.65;
-
                   posX = startX + (centerStopX - startX) * phaseProgress;
                   posY = startY + (centerStopY - startY) * phaseProgress;
 
-                  // Efek perspektif kamera (mendekat membesar proporsional)
-                  scale = 0.76 + (0.24 * phaseProgress);
+                  // Skala membesar saat motor mendekat (efek perspektif)
+                  scale = 0.72 + (0.28 * phaseProgress);
 
-                  // Suspensi depan mengerem menunduk halus
-                  if (phaseProgress > 0.65) {
+                  // Suspensi depan sedikit menunduk saat rem
+                  if (phaseProgress > 0.68) {
                     final double brakeDip =
-                        math.sin((phaseProgress - 0.65) / 0.35 * math.pi);
-                    rotation = -0.045 * brakeDip;
+                        math.sin((phaseProgress - 0.68) / 0.32 * math.pi);
+                    rotation = -0.04 * brakeDip;
                   }
                   showSpeedLines = phaseProgress < 0.85;
                 } else if (t <= _phase2End) {
                   // ─────────────────────────────────────────────────────────
                   // 🛑 FASE 2: DIAM / IDLE MESIN MENYALA (~3.2 detik)
-                  // Getaran halus mesin (bobbing Y-axis 3-4 px)
+                  // Motor diam di tengah aspal, getaran mesin halus naik-turun
                   // ─────────────────────────────────────────────────────────
                   final double bobbing =
-                      math.sin(_idleBobbingController.value * math.pi) * 3.4;
+                      math.sin(_idleBobbingController.value * math.pi) * 3.2;
 
                   posX = centerStopX;
                   posY = centerStopY + bobbing;
-                  rotation = (_idleBobbingController.value - 0.5) * 0.008;
+                  rotation = (_idleBobbingController.value - 0.5) * 0.006;
                   scale = 1.0;
                   showSpeedLines = false;
                 } else {
                   // ─────────────────────────────────────────────────────────
                   // 🚀 FASE 3: TANCAP GAS KELUAR (~1.2 detik)
-                  // Berakselerasi menyerong ke arah kiri-bawah keluar layar
+                  // Akselerasi ke kiri-bawah mengikuti jalur aspal
                   // ─────────────────────────────────────────────────────────
                   final double phaseProgress = Curves.easeInCubic
                       .transform((t - _phase2End) / (1.0 - _phase2End));
 
-                  final double endX = centerStopX - stageW * 0.70;
-                  final double endY = centerStopY + stageH * 0.70;
-
                   posX = centerStopX + (endX - centerStopX) * phaseProgress;
                   posY = centerStopY + (endY - centerStopY) * phaseProgress;
 
-                  // Membesar saat meluncur mendekat ke arah depan kamera
-                  scale = 1.0 + (0.35 * phaseProgress);
+                  // Semakin besar saat maju ke depan kamera
+                  scale = 1.0 + (0.30 * phaseProgress);
 
-                  // Hentakan tarikan gas (suspensi mendongak sedikit ke belakang)
-                  rotation = 0.05 * math.sin(phaseProgress * math.pi);
+                  // Suspensi mendongak saat tancap gas
+                  rotation = 0.045 * math.sin(phaseProgress * math.pi);
                   showSpeedLines = true;
                 }
 
                 return Stack(
                   clipBehavior: Clip.none,
                   children: [
-                    // PARTIKEL ASAP & SPEED LINES (DI BELAKANG MOTOR)
+                    // PARTIKEL ASAP & SPEED LINES (di belakang/bawah motor)
                     Positioned(
                       left: posX,
                       top: posY,
                       child: CustomPaint(
-                        size: const Size(150, 180),
+                        size: Size(motorW, motorH),
                         painter: _SmokeAndSpeedLinesPainter(
                           particles: _particles,
-                          origin: const Offset(75, 90),
+                          origin: Offset(motorW / 2, motorH / 2),
                           showSpeedLines: showSpeedLines,
                         ),
                       ),
@@ -431,10 +437,11 @@ class _MotorcycleStageState extends State<MotorcycleStage>
                         angle: rotation,
                         child: Transform.scale(
                           scale: scale,
+                          alignment: Alignment.bottomCenter,
                           child: Image.asset(
                             'assets/images/motor_rider.png',
-                            width: 150,
-                            height: 180,
+                            width: motorW,
+                            height: motorH,
                             fit: BoxFit.contain,
                           ),
                         ),
