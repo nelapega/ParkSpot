@@ -238,10 +238,13 @@ class _MotorcycleStageState extends State<MotorcycleStage>
         const double mH = 165.0;
 
         // ── Posisi berhenti di tengah, roda duduk di atas aspal ──
-        // Aspal berada di bawah-tengah stage (sekitar 70–75 % tinggi)
-        final double roadSurfaceY = H * 0.72; // permukaan aspal
+        // roadSurfaceY = titik tengah-bawah aspal saat motor di posisi stop (X ~42%)
+        // Di X=42% layar, permukaan aspal berada di interpolasi antara bottomY1 & bottomY2
+        // interpolasi: bottomY1 + (bottomY2 - bottomY1) * 0.42 = 0.98 + (0.72-0.98)*0.42 = ~0.87 H
+        // Namun karena top-line juga miring, tengah jalan di X=42% ≈ 0.80 H
+        final double roadSurfaceY = H * 0.80; // permukaan tengah aspal di titik stop
         final double stopX = W * 0.42 - mW / 2;
-        final double stopY = roadSurfaceY - mH + 10; // roda tepat di aspal
+        final double stopY = roadSurfaceY - mH + 8; // roda tepat di aspal
 
         // masuk dari kanan, keluar ke kiri
         final double startX = W + mW * 0.2;
@@ -387,11 +390,11 @@ class _DiagonalRoadPainter extends CustomPainter {
     final H = size.height;
 
     // ── Jalan aspal diagonal (kiri-bawah → kanan-atas) ──
-    // Tepi bawah jalan berada di sekitar 85% tinggi, tepi atas di ~55%
-    final double bottomY1 = H * 0.88; // tepi kiri-bawah
-    final double bottomY2 = H * 0.78; // tepi kanan-bawah (lebih tinggi = perspektif)
-    final double topY1    = H * 0.60; // tepi kiri-atas
-    final double topY2    = H * 0.50; // tepi kanan-atas
+    // Kiri lebih turun, kanan lebih serong ke atas agar miring terasa kuat
+    final double bottomY1 = H * 0.98; // tepi kiri-bawah  (sangat bawah)
+    final double bottomY2 = H * 0.72; // tepi kanan-bawah (lebih tinggi/serong)
+    final double topY1    = H * 0.72; // tepi kiri-atas
+    final double topY2    = H * 0.42; // tepi kanan-atas  (serong tinggi)
 
     final Path road = Path()
       ..moveTo(0,  bottomY1)
@@ -413,7 +416,7 @@ class _DiagonalRoadPainter extends CustomPainter {
 
     canvas.drawPath(road, roadPaint);
 
-    // ── Gradasi tepi atas agar berbaur ──
+    // ── Gradasi tepi atas agar berbaur dengan background ──
     final Paint fadeTop = Paint()
       ..shader = LinearGradient(
         begin: Alignment.topCenter,
@@ -422,9 +425,9 @@ class _DiagonalRoadPainter extends CustomPainter {
           const Color(0xFFF8FBFE).withValues(alpha: 1.0),
           const Color(0xFFF8FBFE).withValues(alpha: 0.0),
         ],
-      ).createShader(Rect.fromLTWH(0, topY2 - 24, W, 40));
+      ).createShader(Rect.fromLTWH(0, topY2 - 30, W, 50));
     final Path fadeRectTop = Path()
-      ..addRect(Rect.fromLTWH(0, topY2 - 24, W, 40));
+      ..addRect(Rect.fromLTWH(0, topY2 - 30, W, 50));
     canvas.drawPath(fadeRectTop, fadeTop);
 
     // ── Gradasi tepi bawah ──
