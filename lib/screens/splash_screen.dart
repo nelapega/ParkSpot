@@ -180,8 +180,8 @@ class _SplashScreenState extends State<SplashScreen>
                       },
                       child: Image.asset(
                         'assets/images/parkspot_logo.png',
-                        width: 92,
-                        height: 92,
+                        width: 150,
+                        height: 150,
                         fit: BoxFit.contain,
                       ),
                     ),
@@ -192,7 +192,7 @@ class _SplashScreenState extends State<SplashScreen>
                     Text(
                       'ParkSpot',
                       style: GoogleFonts.poppins(
-                        fontSize: 32,
+                        fontSize: 50,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
                         letterSpacing: 0.5,
@@ -213,7 +213,7 @@ class _SplashScreenState extends State<SplashScreen>
                       'Smart Parking,\nSmarter Campus',
                       textAlign: TextAlign.center,
                       style: GoogleFonts.poppins(
-                        fontSize: 14,
+                        fontSize: 24,
                         fontWeight: FontWeight.w500,
                         color: Colors.white.withValues(alpha: 0.95),
                         height: 1.35,

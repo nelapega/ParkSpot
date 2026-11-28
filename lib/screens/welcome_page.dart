@@ -5,9 +5,9 @@ import 'package:google_fonts/google_fonts.dart';
 import 'client_login_page.dart';
 import 'admin_login_page.dart';
 
-/// ============================================================================
-/// HALAMAN WELCOME DENGAN ANIMASI MOTOR INTERAKTIF DI JALAN ASPAL DIAGONAL
-/// ============================================================================
+// ===========================================================================
+// WELCOME PAGE
+// ===========================================================================
 class WelcomePage extends StatelessWidget {
   const WelcomePage({super.key});
 
@@ -20,23 +20,20 @@ class WelcomePage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFF8FBFE),
-              Color(0xFFEFF5FC),
-            ],
+            colors: [Color(0xFFF8FBFE), Color(0xFFEFF5FC)],
           ),
         ),
         child: SafeArea(
           child: Column(
             children: [
-              // ── 1. AREA ATAS: ANIMASI PENGENDARA MOTOR DI JALUR ASPAL (LEBAR PENUH) ──
+              // ── ANIMASI MOTOR DI ATAS ──
               const SizedBox(
-                height: 300,
+                height: 260,
                 width: double.infinity,
                 child: MotorcycleStage(),
               ),
 
-              // ── 2. AREA TENGAH & BAWAH: TEKS SAMBUTAN & TOMBOL (CENTERED) ──
+              // ── TEKS & TOMBOL ──
               Expanded(
                 child: Center(
                   child: SingleChildScrollView(
@@ -47,7 +44,6 @@ class WelcomePage extends StatelessWidget {
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
-                          // ── JUDUL UTAMA ──
                           Text(
                             'Selamat Datang di ParkSpot!',
                             textAlign: TextAlign.center,
@@ -59,8 +55,6 @@ class WelcomePage extends StatelessWidget {
                             ),
                           ),
                           const SizedBox(height: 6),
-
-                          // ── SUBJUDUL / TAGLINE ──
                           Text(
                             'Smart Parking for Campus',
                             textAlign: TextAlign.center,
@@ -68,67 +62,44 @@ class WelcomePage extends StatelessWidget {
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
                               color: const Color(0xFF1976D2),
-                              letterSpacing: 0.3,
                             ),
                           ),
                           const SizedBox(height: 10),
-
-                          // ── DESKRIPSI ──
                           Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            padding:
+                                const EdgeInsets.symmetric(horizontal: 10),
                             child: Text(
                               'Solusi parkir pintar untuk lingkungan kampus yang lebih tertib dan nyaman.',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.poppins(
                                 fontSize: 13,
-                                fontWeight: FontWeight.w400,
                                 color: const Color(0xFF536780),
                                 height: 1.45,
                               ),
                             ),
                           ),
-
                           const SizedBox(height: 32),
-
-                          // ── DUA TOMBOL AKSI UTAMA (USER & ADMIN) ──
-                          Column(
-                            children: [
-                              // Tombol Masuk sebagai User
-                              _WelcomePillButton(
-                                label: 'Masuk sebagai User',
-                                icon: Icons.person_outline_rounded,
-                                isPrimary: true,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const ClientLoginPage(),
-                                    ),
-                                  );
-                                },
-                              ),
-
-                              const SizedBox(height: 14),
-
-                              // Tombol Masuk sebagai Admin
-                              _WelcomePillButton(
-                                label: 'Masuk sebagai Admin',
-                                icon: Icons.shield_outlined,
-                                isPrimary: false,
-                                onTap: () {
-                                  Navigator.push(
-                                    context,
-                                    MaterialPageRoute(
-                                      builder: (context) =>
-                                          const AdminLoginPage(),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ],
+                          _WelcomePillButton(
+                            label: 'Masuk sebagai User',
+                            icon: Icons.person_outline_rounded,
+                            isPrimary: true,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const ClientLoginPage()),
+                            ),
                           ),
-
+                          const SizedBox(height: 14),
+                          _WelcomePillButton(
+                            label: 'Masuk sebagai Admin',
+                            icon: Icons.shield_outlined,
+                            isPrimary: false,
+                            onTap: () => Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                  builder: (_) => const AdminLoginPage()),
+                            ),
+                          ),
                           const SizedBox(height: 20),
                         ],
                       ),
@@ -137,14 +108,13 @@ class WelcomePage extends StatelessWidget {
                 ),
               ),
 
-              // ── 3. FOOTER COPYRIGHT ──
+              // ── FOOTER ──
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
                 child: Text(
                   'ParkSpot © 2026',
                   style: GoogleFonts.poppins(
                     fontSize: 11.5,
-                    fontWeight: FontWeight.w400,
                     color: const Color(0xFF8A9BAE),
                   ),
                 ),
@@ -157,9 +127,9 @@ class WelcomePage extends StatelessWidget {
   }
 }
 
-/// ============================================================================
-/// WIDGET STAGE ANIMASI MOTOR BERANTAI (LOOPING 3 FASE)
-/// ============================================================================
+// ===========================================================================
+// MOTORCYCLE STAGE  — Animasi 3-fase looping
+// ===========================================================================
 class MotorcycleStage extends StatefulWidget {
   const MotorcycleStage({super.key});
 
@@ -169,383 +139,456 @@ class MotorcycleStage extends StatefulWidget {
 
 class _MotorcycleStageState extends State<MotorcycleStage>
     with TickerProviderStateMixin {
-  // ── KONTROLER ANIMASI BERANTAI (TOTAL 6.2 DETIK) ──
-  // Fase 1: Melaju Masuk & Mengerem (~1.8 detik) -> interval [0.00 .. 0.29]
-  // Fase 2: Diam / Idle Mesin Menyala (~3.2 detik) -> interval [0.29 .. 0.81]
-  // Fase 3: Tancap Gas Keluar Layar (~1.2 detik) -> interval [0.81 .. 1.00]
-  late final AnimationController _mainController;
+  // ── Fase timing (nilai 0.0 – 1.0 dalam satu loop 6.2 detik) ──
+  static const double _phase1End = 0.29; // masuk & rem  (~1.8 s)
+  static const double _phase2End = 0.81; // idle diam    (~3.2 s)
+  // fase3: 0.81 – 1.00                   // tancap gas   (~1.2 s)
 
-  // Kontroler getaran idle (bobbing mesin) berulang cepat
-  late final AnimationController _idleBobbingController;
+  late final AnimationController _main;
+  late final AnimationController _bob; // idle bobbing
 
-  // List partikel asap & debu aktif
-  final List<_SmokeParticle> _particles = [];
-  final math.Random _random = math.Random();
-  double _lastSmokeSpawnTime = 0.0;
-
-  static const double _phase1End = 0.29; // ~1.8 detik
-  static const double _phase2End = 0.81; // ~3.2 detik (total 5.0s)
+  final List<_Particle> _particles = [];
+  final math.Random _rng = math.Random();
+  double _lastSpawn = 0.0;
 
   @override
   void initState() {
     super.initState();
 
-    _mainController = AnimationController(
+    _main = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 6200),
-    );
+    )
+      ..addListener(_tick)
+      ..addStatusListener((s) {
+        if (s == AnimationStatus.completed) {
+          _particles.clear();
+          _lastSpawn = 0.0;
+          _main.forward(from: 0.0);
+        }
+      })
+      ..forward();
 
-    _idleBobbingController = AnimationController(
+    _bob = AnimationController(
       vsync: this,
-      duration: const Duration(milliseconds: 140),
+      duration: const Duration(milliseconds: 420),
     )..repeat(reverse: true);
-
-    _mainController.addListener(_updateParticles);
-
-    // Loop otomatis tanpa henti: setelah Fase 3 selesai langsung ulang Fase 1
-    _mainController.addStatusListener((status) {
-      if (status == AnimationStatus.completed) {
-        _particles.clear();
-        _mainController.forward(from: 0.0);
-      }
-    });
-
-    _mainController.forward();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // Precache kedua gambar agar transisi animasi mulus tanpa flicker
-    precacheImage(const AssetImage('assets/images/bg_parkir.png'), context);
-    precacheImage(const AssetImage('assets/images/motor_rider.png'), context);
+    precacheImage(
+        const AssetImage('assets/images/motor_rider.png'), context);
   }
 
   @override
   void dispose() {
-    _mainController.removeListener(_updateParticles);
-    _mainController.dispose();
-    _idleBobbingController.dispose();
+    _main
+      ..removeListener(_tick)
+      ..dispose();
+    _bob.dispose();
     super.dispose();
   }
 
-  // ── SISTEM PARTIKEL ASAP & DEBU MENGIKUTI FASE ──
-  void _updateParticles() {
-    final double value = _mainController.value;
+  // ── Particle tick ──
+  void _tick() {
+    final double t = _main.value;
+    if (t < _lastSpawn) _lastSpawn = t; // reset saat loop
 
-    for (int i = _particles.length - 1; i >= 0; i--) {
-      _particles[i].update();
-      if (_particles[i].isDead) {
-        _particles.removeAt(i);
-      }
+    _particles.removeWhere((p) => p.isDead);
+    for (final p in _particles) {
+      p.update();
     }
 
-    if (value <= _phase1End) {
-      // Fase 1: Semburan debu & asap tebal di belakang roda saat meluncur
-      if (value - _lastSmokeSpawnTime > 0.014) {
-        _lastSmokeSpawnTime = value;
-        _spawnTireDust(isHeavy: true);
-      }
-    } else if (value <= _phase2End) {
-      // Fase 2: Kepulan asap knalpot tipis berkala saat mesin idle
-      if (value - _lastSmokeSpawnTime > 0.048) {
-        _lastSmokeSpawnTime = value;
-        _spawnExhaustPuff();
-      }
-    } else {
-      // Fase 3: Asap knalpot tebal saat tancap gas berakselerasi
-      if (value - _lastSmokeSpawnTime > 0.012) {
-        _lastSmokeSpawnTime = value;
-        _spawnTireDust(isHeavy: true);
-      }
+    final bool spawnDust =
+        (t <= _phase1End && t <= _phase1End * 0.85) || t > _phase2End;
+    if (spawnDust && t - _lastSpawn > 0.013) {
+      _lastSpawn = t;
+      _spawnSmoke();
     }
   }
 
-  void _spawnTireDust({required bool isHeavy}) {
-    _particles.add(
-      _SmokeParticle(
-        offset: Offset(
-          // Roda belakang motor berada di kanan-bawah gambar
-          95.0 + (_random.nextDouble() * 10 - 5),
-          120.0 + (_random.nextDouble() * 8 - 4),
-        ),
-        velocity: Offset(
-          2.5 + _random.nextDouble() * 2.0,
-          0.5 + (_random.nextDouble() * 1.0 - 0.5),
-        ),
-        radius: 5.0 + _random.nextDouble() * 5.0,
-        maxRadius: 24.0 + _random.nextDouble() * 10.0,
-        color: Color.fromRGBO(
-          215 + _random.nextInt(30),
-          220 + _random.nextInt(25),
-          235,
-          0.72,
-        ),
-        lifespan: isHeavy ? 0.040 : 0.028,
+  void _spawnSmoke() {
+    _particles.add(_Particle(
+      offset: Offset(
+        48.0 + (_rng.nextDouble() * 10 - 5),
+        70.0 + (_rng.nextDouble() * 8 - 4),
       ),
-    );
-  }
-
-  void _spawnExhaustPuff() {
-    _particles.add(
-      _SmokeParticle(
-        offset: Offset(
-          // Knalpot ada di bawah-belakang motor
-          105.0 + (_random.nextDouble() * 4 - 2),
-          125.0 + (_random.nextDouble() * 4 - 2),
-        ),
-        velocity: Offset(
-          1.2 + _random.nextDouble() * 0.8,
-          -0.6 - _random.nextDouble() * 0.6,
-        ),
-        radius: 4.0 + _random.nextDouble() * 2.5,
-        maxRadius: 16.0 + _random.nextDouble() * 6.0,
-        color: const Color(0x55C8D8EE),
-        lifespan: 0.025,
+      velocity: Offset(
+        1.6 + _rng.nextDouble() * 1.2,
+        -0.2 + _rng.nextDouble() * 0.4,
       ),
-    );
+      startRadius: 4.0,
+      endRadius: 18.0 + _rng.nextDouble() * 8,
+      color: Color.fromRGBO(220, 225, 240, 0.5),
+      lifespan: 0.020,
+    ));
   }
 
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double stageW = constraints.maxWidth;
-        final double stageH = constraints.maxHeight;
+        final double W = constraints.maxWidth;
+        final double H = constraints.maxHeight;
 
-        // ── UKURAN MOTOR ──
-        const double motorW = 160.0;
-        const double motorH = 170.0;
+        // ── Ukuran motor ──
+        const double mW = 155.0;
+        const double mH = 165.0;
 
-        // ── TITIK BERHENTI MOTOR: di tengah-bawah area stage, tepat di atas permukaan aspal ──
-        // Motor berhenti di titik X tengah layar, Y sekitar 60% dari tinggi stage
-        // agar terlihat benar-benar duduk di atas jalan aspal diagonal
-        final double centerStopX = stageW * 0.50 - motorW / 2;
-        final double centerStopY = stageH * 0.60 - motorH;
+        // ── Posisi berhenti di tengah, roda duduk di atas aspal ──
+        // Aspal berada di bawah-tengah stage (sekitar 70–75 % tinggi)
+        final double roadSurfaceY = H * 0.72; // permukaan aspal
+        final double stopX = W * 0.42 - mW / 2;
+        final double stopY = roadSurfaceY - mH + 10; // roda tepat di aspal
 
-        // ── TITIK START (kanan-atas, di luar layar mengikuti sudut jalan) ──
-        final double startX = centerStopX + stageW * 0.75;
-        final double startY = centerStopY - stageH * 0.70;
+        // masuk dari kanan, keluar ke kiri
+        final double startX = W + mW * 0.2;
+        final double endX = -mW * 1.2;
 
-        // ── TITIK END (kiri-bawah, keluar layar mengikuti sudut jalan) ──
-        final double endX = centerStopX - stageW * 0.80;
-        final double endY = centerStopY + stageH * 0.65;
+        return AnimatedBuilder(
+          animation: Listenable.merge([_main, _bob]),
+          builder: (context, _) {
+            final double t = _main.value;
 
-        return Stack(
-          clipBehavior: Clip.none, // Motor bisa masuk/keluar tanpa terpotong
-          children: [
-            // ── 1. LAYER DASAR: JALAN ASPAL DIAGONAL (bg_parkir.png) ──
-            // Mengisi penuh area stage agar motor benar-benar di atas jalan
-            Positioned.fill(
-              child: Image.asset(
-                'assets/images/bg_parkir.png',
-                fit: BoxFit.cover,
-                alignment: Alignment.center,
-              ),
-            ),
+            double posX = stopX;
+            double posY = stopY;
+            double scale = 1.0;
+            double rotate = 0.0;
+            double opacity = 1.0;
+            bool speedLines = false;
 
-            // ── 2. LAYER ANIMASI MOTOR & PARTIKEL BERGERAK ──
-            AnimatedBuilder(
-              animation: Listenable.merge([
-                _mainController,
-                _idleBobbingController,
-              ]),
-              builder: (context, _) {
-                final double t = _mainController.value;
+            // ── FASE 1: masuk & rem ──
+            if (t <= _phase1End) {
+              final double p =
+                  Curves.easeOutCubic.transform(t / _phase1End);
+              posX = startX + (stopX - startX) * p;
+              posY = stopY;
+              speedLines = p < 0.90;
+              opacity = (p / 0.12).clamp(0.0, 1.0);
+              if (p > 0.70) {
+                rotate = -0.025 *
+                    math.sin((p - 0.70) / 0.30 * math.pi);
+              }
 
-                double posX = centerStopX;
-                double posY = centerStopY;
-                double scale = 1.0;
-                double rotation = 0.0;
-                bool showSpeedLines = false;
+              // ── FASE 2: idle ──
+            } else if (t <= _phase2End) {
+              final double bob =
+                  math.sin(_bob.value * math.pi) * 2.5;
+              posX = stopX;
+              posY = stopY + bob;
+              rotate = (_bob.value - 0.5) * 0.005;
 
-                if (t <= _phase1End) {
-                  // ─────────────────────────────────────────────────────────
-                  // 🏁 FASE 1: MELAJU MASUK & MENGEREM (~1.8 detik)
-                  // Meluncur dari kanan-atas mengikuti sudut aspal diagonal
-                  // ─────────────────────────────────────────────────────────
-                  final double phaseProgress =
-                      Curves.easeOutCubic.transform(t / _phase1End);
+              // ── FASE 3: tancap gas keluar ──
+            } else {
+              final double p = Curves.easeInCubic
+                  .transform((t - _phase2End) / (1.0 - _phase2End));
+              posX = stopX + (endX - stopX) * p;
+              posY = stopY;
+              scale = 1.0 + 0.03 * p;
+              speedLines = true;
+              opacity =
+                  (1.0 - ((p - 0.86) / 0.14)).clamp(0.0, 1.0);
+            }
 
-                  posX = startX + (centerStopX - startX) * phaseProgress;
-                  posY = startY + (centerStopY - startY) * phaseProgress;
+            return Stack(
+              clipBehavior: Clip.hardEdge,
+              children: [
+                // 1. JALAN ASPAL DIAGONAL (Custom Painter)
+                Positioned.fill(
+                  child: CustomPaint(
+                    painter: _DiagonalRoadPainter(
+                      scrollOffset: _roadScroll(t),
+                    ),
+                  ),
+                ),
 
-                  // Skala membesar saat motor mendekat (efek perspektif)
-                  scale = 0.72 + (0.28 * phaseProgress);
+                // 2. PARTIKEL ASAP
+                if (opacity > 0.01)
+                  Positioned(
+                    left: posX,
+                    top: posY,
+                    child: CustomPaint(
+                      size: const Size(mW, mH),
+                      painter: _SmokePainter(
+                        particles: _particles,
+                        showSpeedLines: speedLines,
+                      ),
+                    ),
+                  ),
 
-                  // Suspensi depan sedikit menunduk saat rem
-                  if (phaseProgress > 0.68) {
-                    final double brakeDip =
-                        math.sin((phaseProgress - 0.68) / 0.32 * math.pi);
-                    rotation = -0.04 * brakeDip;
-                  }
-                  showSpeedLines = phaseProgress < 0.85;
-                } else if (t <= _phase2End) {
-                  // ─────────────────────────────────────────────────────────
-                  // 🛑 FASE 2: DIAM / IDLE MESIN MENYALA (~3.2 detik)
-                  // Motor diam di tengah aspal, getaran mesin halus naik-turun
-                  // ─────────────────────────────────────────────────────────
-                  final double bobbing =
-                      math.sin(_idleBobbingController.value * math.pi) * 3.2;
-
-                  posX = centerStopX;
-                  posY = centerStopY + bobbing;
-                  rotation = (_idleBobbingController.value - 0.5) * 0.006;
-                  scale = 1.0;
-                  showSpeedLines = false;
-                } else {
-                  // ─────────────────────────────────────────────────────────
-                  // 🚀 FASE 3: TANCAP GAS KELUAR (~1.2 detik)
-                  // Akselerasi ke kiri-bawah mengikuti jalur aspal
-                  // ─────────────────────────────────────────────────────────
-                  final double phaseProgress = Curves.easeInCubic
-                      .transform((t - _phase2End) / (1.0 - _phase2End));
-
-                  posX = centerStopX + (endX - centerStopX) * phaseProgress;
-                  posY = centerStopY + (endY - centerStopY) * phaseProgress;
-
-                  // Semakin besar saat maju ke depan kamera
-                  scale = 1.0 + (0.30 * phaseProgress);
-
-                  // Suspensi mendongak saat tancap gas
-                  rotation = 0.045 * math.sin(phaseProgress * math.pi);
-                  showSpeedLines = true;
-                }
-
-                return Stack(
-                  clipBehavior: Clip.none,
-                  children: [
-                    // PARTIKEL ASAP & SPEED LINES (di belakang/bawah motor)
-                    Positioned(
-                      left: posX,
-                      top: posY,
-                      child: CustomPaint(
-                        size: Size(motorW, motorH),
-                        painter: _SmokeAndSpeedLinesPainter(
-                          particles: _particles,
-                          origin: Offset(motorW / 2, motorH / 2),
-                          showSpeedLines: showSpeedLines,
+                // 3. BAYANGAN BAWAH MOTOR
+                if (opacity > 0.01)
+                  Positioned(
+                    left: posX + mW * 0.15,
+                    top: roadSurfaceY - 4,
+                    width: mW * 0.70,
+                    height: 8,
+                    child: Opacity(
+                      opacity: opacity * 0.35,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF1B2A3A),
+                          borderRadius: BorderRadius.circular(100),
                         ),
                       ),
                     ),
+                  ),
 
-                    // PENGENDARA MOTOR (motor_rider.png)
-                    Positioned(
-                      left: posX,
-                      top: posY,
-                      child: Transform.rotate(
-                        angle: rotation,
-                        child: Transform.scale(
-                          scale: scale,
-                          alignment: Alignment.bottomCenter,
-                          child: Image.asset(
-                            'assets/images/motor_rider.png',
-                            width: motorW,
-                            height: motorH,
-                            fit: BoxFit.contain,
-                          ),
+                // 4. GAMBAR MOTOR
+                Positioned(
+                  left: posX,
+                  top: posY,
+                  child: Opacity(
+                    opacity: opacity,
+                    child: Transform.rotate(
+                      angle: rotate,
+                      child: Transform.scale(
+                        scale: scale,
+                        alignment: Alignment.bottomCenter,
+                        child: Image.asset(
+                          'assets/images/motor_rider.png',
+                          width: mW,
+                          height: mH,
+                          fit: BoxFit.contain,
                         ),
                       ),
                     ),
-                  ],
-                );
-              },
-            ),
-          ],
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
   }
+
+  // Scroll offset untuk marka jalan bergerak
+  double _roadScroll(double t) {
+    if (t <= _phase1End) return (t / _phase1End) * 280.0;
+    if (t <= _phase2End) return 280.0;
+    return 280.0 + ((t - _phase2End) / (1.0 - _phase2End)) * 260.0;
+  }
 }
 
-/// ============================================================================
-/// MODEL PARTIKEL ASAP & DEBU
-/// ============================================================================
-class _SmokeParticle {
+// ===========================================================================
+// DIAGONAL ROAD PAINTER  — persis seperti referensi
+// ===========================================================================
+class _DiagonalRoadPainter extends CustomPainter {
+  final double scrollOffset;
+
+  const _DiagonalRoadPainter({this.scrollOffset = 0.0});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final W = size.width;
+    final H = size.height;
+
+    // ── Jalan aspal diagonal (kiri-bawah → kanan-atas) ──
+    // Tepi bawah jalan berada di sekitar 85% tinggi, tepi atas di ~55%
+    final double bottomY1 = H * 0.88; // tepi kiri-bawah
+    final double bottomY2 = H * 0.78; // tepi kanan-bawah (lebih tinggi = perspektif)
+    final double topY1    = H * 0.60; // tepi kiri-atas
+    final double topY2    = H * 0.50; // tepi kanan-atas
+
+    final Path road = Path()
+      ..moveTo(0,  bottomY1)
+      ..lineTo(W,  bottomY2)
+      ..lineTo(W,  topY2)
+      ..lineTo(0,  topY1)
+      ..close();
+
+    // ── Cat aspal ──
+    final roadPaint = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.bottomCenter,
+        end: Alignment.topCenter,
+        colors: [
+          const Color(0xFF5A6B80),
+          const Color(0xFF8A9BAE),
+        ],
+      ).createShader(Rect.fromLTWH(0, topY2, W, bottomY1 - topY2));
+
+    canvas.drawPath(road, roadPaint);
+
+    // ── Gradasi tepi atas agar berbaur ──
+    final Paint fadeTop = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topCenter,
+        end: Alignment.bottomCenter,
+        colors: [
+          const Color(0xFFF8FBFE).withValues(alpha: 1.0),
+          const Color(0xFFF8FBFE).withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, topY2 - 24, W, 40));
+    final Path fadeRectTop = Path()
+      ..addRect(Rect.fromLTWH(0, topY2 - 24, W, 40));
+    canvas.drawPath(fadeRectTop, fadeTop);
+
+    // ── Gradasi tepi bawah ──
+    final Paint fadeBot = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.bottomCenter,
+        end: Alignment.topCenter,
+        colors: [
+          const Color(0xFFEFF5FC).withValues(alpha: 1.0),
+          const Color(0xFFEFF5FC).withValues(alpha: 0.0),
+        ],
+      ).createShader(Rect.fromLTWH(0, bottomY1 - 20, W, 36));
+    final Path fadeRectBot = Path()
+      ..addRect(Rect.fromLTWH(0, bottomY1 - 20, W, 40));
+    canvas.drawPath(fadeRectBot, fadeBot);
+
+    // ── Garis kuning tengah jalan (diagonal) ──
+    final double midY1 = (bottomY1 + topY1) / 2; // tengah kiri
+    final double midY2 = (bottomY2 + topY2) / 2; // tengah kanan
+
+    // arah jalan (vektor) untuk menghitung offset tegak lurus
+    final double dx = W;
+    final double dy = midY2 - midY1;
+    final double len = math.sqrt(dx * dx + dy * dy);
+    final double ux = dx / len; // unit vektor
+    final double uy = dy / len;
+
+    final Paint yellowLine = Paint()
+      ..color = const Color(0xFFFFCC00).withValues(alpha: 0.85)
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawLine(
+      Offset(0, midY1),
+      Offset(W, midY2),
+      yellowLine,
+    );
+
+    // ── Marka putih putus-putus bergerak ──
+    // Kita gambar sepanjang garis tengah, offset ke bawah sedikit
+    const double dashLen = 28.0;
+    const double gapLen = 20.0;
+    const double period = dashLen + gapLen;
+
+    final Paint whiteDash = Paint()
+      ..color = Colors.white.withValues(alpha: 0.65)
+      ..strokeWidth = 2.0
+      ..strokeCap = StrokeCap.round;
+
+    // offset tegak lurus ke bawah dari garis tengah (dalam arah normal jalan)
+    // normal = (-uy, ux)
+    final double offsetDist = (bottomY1 - topY1) * 0.22;
+    final double nx = -uy * offsetDist;
+    final double ny =  ux * offsetDist;
+
+    // titik awal & akhir garis marka bawah
+    final Offset markStart = Offset(0 + nx, midY1 + ny);
+    final Offset markEnd   = Offset(W  + nx, midY2 + ny);
+    final double markLen   =
+        math.sqrt((markEnd.dx - markStart.dx) * (markEnd.dx - markStart.dx) +
+            (markEnd.dy - markStart.dy) * (markEnd.dy - markStart.dy));
+
+    final double shift = scrollOffset % period;
+    for (double d = -period + shift; d < markLen + period; d += period) {
+      final double t0 = d / markLen;
+      final double t1 = (d + dashLen) / markLen;
+      if (t1 < 0 || t0 > 1) continue;
+      final double ct0 = t0.clamp(0.0, 1.0);
+      final double ct1 = t1.clamp(0.0, 1.0);
+
+      final Offset p0 = Offset(
+        markStart.dx + (markEnd.dx - markStart.dx) * ct0,
+        markStart.dy + (markEnd.dy - markStart.dy) * ct0,
+      );
+      final Offset p1 = Offset(
+        markStart.dx + (markEnd.dx - markStart.dx) * ct1,
+        markStart.dy + (markEnd.dy - markStart.dy) * ct1,
+      );
+      canvas.drawLine(p0, p1, whiteDash);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DiagonalRoadPainter old) =>
+      old.scrollOffset != scrollOffset;
+}
+
+// ===========================================================================
+// SMOKE / SPEED-LINES PAINTER
+// ===========================================================================
+class _SmokePainter extends CustomPainter {
+  final List<_Particle> particles;
+  final bool showSpeedLines;
+
+  _SmokePainter({required this.particles, required this.showSpeedLines});
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    // Speed lines
+    if (showSpeedLines) {
+      final linePaint = Paint()
+        ..color = Colors.white.withValues(alpha: 0.55)
+        ..strokeWidth = 2.0
+        ..strokeCap = StrokeCap.round;
+      final offsets = [
+        const Offset(55, -8),
+        const Offset(65, 8),
+        const Offset(75, 24),
+        const Offset(60, -22),
+      ];
+      for (int i = 0; i < offsets.length; i++) {
+        final s = offsets[i];
+        final e = s + Offset(32.0 + i * 5, -10.0 - i * 2);
+        canvas.drawLine(s, e, linePaint);
+      }
+    }
+
+    // Smoke particles
+    final smokePaint = Paint()..style = PaintingStyle.fill;
+    for (final p in particles) {
+      smokePaint.color = p.color.withValues(alpha:
+          (p.color.a * (1.0 - p.age)).clamp(0.0, 1.0));
+      canvas.drawCircle(p.offset, p.currentRadius, smokePaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SmokePainter old) => true;
+}
+
+// ===========================================================================
+// PARTICLE MODEL
+// ===========================================================================
+class _Particle {
   Offset offset;
   final Offset velocity;
-  final double radius;
-  final double maxRadius;
+  final double startRadius;
+  final double endRadius;
   final Color color;
-  final double lifespan;
+  final double lifespan; // delta per tick
   double age = 0.0;
 
-  _SmokeParticle({
+  _Particle({
     required this.offset,
     required this.velocity,
-    required this.radius,
-    required this.maxRadius,
+    required this.startRadius,
+    required this.endRadius,
     required this.color,
     required this.lifespan,
   });
 
   void update() {
     offset += velocity;
-    age += lifespan;
+    age = (age + lifespan).clamp(0.0, 1.0);
   }
 
   bool get isDead => age >= 1.0;
-  double get currentRadius => radius + (maxRadius - radius) * age;
-  double get currentOpacity => (1.0 - age).clamp(0.0, 1.0);
+  double get currentRadius => startRadius + (endRadius - startRadius) * age;
 }
 
-/// ============================================================================
-/// CUSTOM PAINTER UNTUK GUMPALAN ASAP & GARIS KECEPATAN (SPEED LINES)
-/// ============================================================================
-class _SmokeAndSpeedLinesPainter extends CustomPainter {
-  final List<_SmokeParticle> particles;
-  final Offset origin;
-  final bool showSpeedLines;
-
-  _SmokeAndSpeedLinesPainter({
-    required this.particles,
-    required this.origin,
-    required this.showSpeedLines,
-  });
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    // 1. Gambar Garis Kecepatan (Speed Lines) saat Fase 1 & 3
-    if (showSpeedLines) {
-      final linePaint = Paint()
-        ..color = Colors.white.withValues(alpha: 0.60)
-        ..strokeWidth = 2.0
-        ..strokeCap = StrokeCap.round;
-
-      final lineOffsets = [
-        const Offset(52, -10),
-        const Offset(62, 6),
-        const Offset(72, 22),
-        const Offset(58, -24),
-      ];
-
-      for (int i = 0; i < lineOffsets.length; i++) {
-        final start = origin + lineOffsets[i];
-        final end = start + Offset(34.0 + (i * 5), -14.0 - (i * 2));
-        canvas.drawLine(start, end, linePaint);
-      }
-    }
-
-    // 2. Gambar Gumpalan Asap & Debu Roda
-    for (final p in particles) {
-      final particleCenter = origin + p.offset;
-
-      final paint = Paint()
-        ..color = p.color.withValues(alpha: p.color.a * p.currentOpacity)
-        ..style = PaintingStyle.fill;
-
-      canvas.drawCircle(particleCenter, p.currentRadius, paint);
-    }
-  }
-
-  @override
-  bool shouldRepaint(covariant _SmokeAndSpeedLinesPainter oldDelegate) => true;
-}
-
-/// ============================================================================
-/// WIDGET TOMBOL PILL DENGAN EFEK SENTUH (PRESSABLE SCALE)
-/// ============================================================================
-class _WelcomePillButton extends StatefulWidget {
+// ===========================================================================
+// PILL BUTTON
+// ===========================================================================
+class _WelcomePillButton extends StatelessWidget {
   final String label;
   final IconData icon;
   final bool isPrimary;
@@ -559,76 +602,39 @@ class _WelcomePillButton extends StatefulWidget {
   });
 
   @override
-  State<_WelcomePillButton> createState() => _WelcomePillButtonState();
-}
-
-class _WelcomePillButtonState extends State<_WelcomePillButton> {
-  bool _isPressed = false;
-
-  @override
   Widget build(BuildContext context) {
-    const primaryBlue = Color(0xFF1E78FF);
-    const darkNavy = Color(0xFF0C223E);
-
-    return GestureDetector(
-      onTapDown: (_) => setState(() => _isPressed = true),
-      onTapUp: (_) {
-        setState(() => _isPressed = false);
-        widget.onTap();
-      },
-      onTapCancel: () => setState(() => _isPressed = false),
-      child: AnimatedScale(
-        scale: _isPressed ? 0.97 : 1.0,
-        duration: const Duration(milliseconds: 120),
-        curve: Curves.easeInOut,
-        child: Container(
-          width: double.infinity,
-          height: 54,
-          decoration: BoxDecoration(
-            color: widget.isPrimary ? primaryBlue : Colors.white,
-            borderRadius: BorderRadius.circular(28),
-            border: widget.isPrimary
-                ? null
-                : Border.all(color: darkNavy, width: 1.6),
-            boxShadow: widget.isPrimary
-                ? [
-                    BoxShadow(
-                      color: primaryBlue.withValues(alpha: 0.28),
-                      blurRadius: 16,
-                      offset: const Offset(0, 6),
-                    ),
-                  ]
-                : [
-                    BoxShadow(
-                      color: Colors.black.withValues(alpha: 0.03),
-                      blurRadius: 8,
-                      offset: const Offset(0, 3),
-                    ),
-                  ],
+    return SizedBox(
+      width: double.infinity,
+      height: 54,
+      child: ElevatedButton(
+        onPressed: onTap,
+        style: ElevatedButton.styleFrom(
+          backgroundColor:
+              isPrimary ? const Color(0xFF1976D2) : Colors.white,
+          foregroundColor:
+              isPrimary ? Colors.white : const Color(0xFF1976D2),
+          elevation: isPrimary ? 4 : 0,
+          shadowColor: const Color(0xFF1976D2).withValues(alpha: 0.28),
+          side: isPrimary
+              ? BorderSide.none
+              : const BorderSide(color: Color(0xFF1976D2), width: 1.6),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(32),
           ),
-          child: Row(
-            children: [
-              const SizedBox(width: 22),
-              Icon(
-                widget.icon,
-                color: widget.isPrimary ? Colors.white : darkNavy,
-                size: 20,
+        ),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 20),
+            const SizedBox(width: 10),
+            Text(
+              label,
+              style: GoogleFonts.poppins(
+                fontSize: 15,
+                fontWeight: FontWeight.w600,
               ),
-              Expanded(
-                child: Text(
-                  widget.label,
-                  textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w600,
-                    color: widget.isPrimary ? Colors.white : darkNavy,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-              ),
-              const SizedBox(width: 42),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
