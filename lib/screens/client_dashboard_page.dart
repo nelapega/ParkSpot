@@ -323,68 +323,69 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 115),
+                    padding: const EdgeInsets.fromLTRB(20, 24, 20, 115),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        // Tombol Lonceng Notifikasi di Pojok Kanan Atas
-                        Align(
-                          alignment: Alignment.topRight,
-                          child: InkWell(
-                            onTap: _showParkingNotifications,
-                            borderRadius: BorderRadius.circular(20),
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.white.withValues(alpha: 0.16),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.notifications_rounded,
-                                color: Colors.white,
-                                size: 22,
-                              ),
+                        // Sapaan user + tombol notifikasi sejajar.
+                        Row(
+                          crossAxisAlignment: CrossAxisAlignment.center,
+                          children: [
+                            Expanded(
+                              child: user != null
+                                  ? StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+                                      stream: _db.collection('users').doc(user.uid).snapshots(),
+                                      builder: (context, snapshot) {
+                                        String displayName = 'Pengguna';
+                                        if (snapshot.hasData && snapshot.data!.exists) {
+                                          final data = snapshot.data!.data() ?? {};
+                                          final fullName = (data['name'] as String? ?? '').trim();
+                                          if (fullName.isNotEmpty) {
+                                            displayName = fullName.split(' ').first;
+                                          }
+                                        } else if (user.displayName != null && user.displayName!.isNotEmpty) {
+                                          displayName = user.displayName!.split(' ').first;
+                                        }
+
+                                        return Text(
+                                          'Halo, $displayName! 👋',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 24,
+                                            fontWeight: FontWeight.w700,
+                                            color: Colors.white,
+                                            letterSpacing: 0.2,
+                                          ),
+                                        );
+                                      },
+                                    )
+                                  : Text(
+                                      'Halo, Pengguna! 👋',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 24,
+                                        fontWeight: FontWeight.w700,
+                                        color: Colors.white,
+                                      ),
+                                    ),
                             ),
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-
-                        // Sapaan Dinamis User
-                        if (user != null)
-                          StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                            stream: _db.collection('users').doc(user.uid).snapshots(),
-                            builder: (context, snapshot) {
-                              String displayName = 'Pengguna';
-                              if (snapshot.hasData && snapshot.data!.exists) {
-                                final data = snapshot.data!.data() ?? {};
-                                final fullName = (data['name'] as String? ?? '').trim();
-                                if (fullName.isNotEmpty) {
-                                  displayName = fullName.split(' ').first;
-                                }
-                              } else if (user.displayName != null && user.displayName!.isNotEmpty) {
-                                displayName = user.displayName!.split(' ').first;
-                              }
-
-                              return Text(
-                                'Halo, $displayName! 👋',
-                                style: GoogleFonts.plusJakartaSans(
-                                  fontSize: 24,
-                                  fontWeight: FontWeight.w700,
-                                  color: Colors.white,
-                                  letterSpacing: 0.2,
+                            const SizedBox(width: 12),
+                            InkWell(
+                              onTap: _showParkingNotifications,
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                padding: const EdgeInsets.all(8),
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withValues(alpha: 0.16),
+                                  shape: BoxShape.circle,
                                 ),
-                              );
-                            },
-                          )
-                        else
-                          Text(
-                            'Halo, Pengguna! 👋',
-                            style: GoogleFonts.plusJakartaSans(
-                              fontSize: 24,
-                              fontWeight: FontWeight.w700,
-                              color: Colors.white,
+                                child: const Icon(
+                                  Icons.notifications_rounded,
+                                  color: Colors.white,
+                                  size: 22,
+                                ),
+                              ),
                             ),
-                          ),
+                          ],
+                        ),
 
                         const SizedBox(height: 6),
                         Text(
