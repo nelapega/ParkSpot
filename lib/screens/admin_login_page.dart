@@ -93,9 +93,9 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
         SnackBar(
           content: Text(
             message,
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFFC0392B),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -109,9 +109,9 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
         SnackBar(
           content: Text(
             message,
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFFC0392B),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -133,8 +133,8 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFF8FBFE),
-              Color(0xFFEFF5FC),
+              Color(0xFFF8FBFF),
+              Color(0xFFEEF4FF),
             ],
           ),
         ),
@@ -154,10 +154,10 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFE2EBF5)),
+                        border: Border.all(color: const Color(0xFFE5EDF6)),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+                            color: const Color(0xFF1258C7).withValues(alpha: 0.08),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -192,7 +192,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1976D2).withValues(alpha: 0.12),
+                                  color: const Color(0xFF1258C7).withValues(alpha: 0.12),
                                   blurRadius: 20,
                                   offset: const Offset(0, 6),
                                 ),
@@ -211,7 +211,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                           Text(
                             'Portal Admin ParkSpot',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF0C223E),
@@ -222,10 +222,10 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                           Text(
                             'Smart Parking for Campus',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF1976D2),
+                              color: const Color(0xFF1258C7),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -234,7 +234,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                             child: Text(
                               'Masuk untuk memantau slot, kendaraan, dan mengelola operasional parkiran kampus.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12.5,
                                 color: const Color(0xFF536780),
                                 height: 1.45,
@@ -251,7 +251,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                               border: Border.all(color: const Color(0xFFE5EDF6)),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+                                  color: const Color(0xFF1258C7).withValues(alpha: 0.08),
                                   blurRadius: 22,
                                   offset: const Offset(0, 8),
                                 ),
@@ -268,19 +268,19 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                       Container(
                                         padding: const EdgeInsets.all(6),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF1976D2).withValues(alpha: 0.10),
+                                          color: const Color(0xFF1258C7).withValues(alpha: 0.10),
                                           borderRadius: BorderRadius.circular(8),
                                         ),
                                         child: const Icon(
                                           Icons.shield_outlined,
                                           size: 16,
-                                          color: Color(0xFF1976D2),
+                                          color: Color(0xFF1258C7),
                                         ),
                                       ),
                                       const SizedBox(width: 8),
                                       Text(
                                         'Autentikasi Petugas',
-                                        style: GoogleFonts.poppins(
+                                        style: GoogleFonts.plusJakartaSans(
                                           fontSize: 15,
                                           fontWeight: FontWeight.w700,
                                           color: const Color(0xFF0C223E),
@@ -291,9 +291,9 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                   const SizedBox(height: 4),
                                   Text(
                                     'Gunakan kredensial akun admin yang telah terdaftar.',
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
-                                      color: const Color(0xFF7C8FA8),
+                                      color: const Color(0xFF6B7280),
                                     ),
                                   ),
                                   const SizedBox(height: 20),
@@ -304,7 +304,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                     controller: _emailController,
                                     enabled: !_isLoading,
                                     keyboardType: TextInputType.emailAddress,
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
                                     ),
@@ -332,7 +332,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                     controller: _passwordController,
                                     enabled: !_isLoading,
                                     obscureText: _hidePassword,
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
                                     ),
@@ -351,7 +351,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                           _hidePassword
                                               ? Icons.visibility_off_outlined
                                               : Icons.visibility_outlined,
-                                          color: const Color(0xFF7C8FA8),
+                                          color: const Color(0xFF6B7280),
                                           size: 20,
                                         ),
                                       ),
@@ -372,10 +372,10 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                     child: ElevatedButton(
                                       onPressed: _isLoading ? null : _login,
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF1976D2),
+                                        backgroundColor: const Color(0xFF1258C7),
                                         foregroundColor: Colors.white,
                                         elevation: 4,
-                                        shadowColor: const Color(0xFF1976D2)
+                                        shadowColor: const Color(0xFF1258C7)
                                             .withValues(alpha: 0.35),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(30),
@@ -401,7 +401,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                                 const SizedBox(width: 10),
                                                 Text(
                                                   'Masuk sebagai Admin',
-                                                  style: GoogleFonts.poppins(
+                                                  style: GoogleFonts.plusJakartaSans(
                                                     fontSize: 15,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -420,14 +420,14 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                                         const Icon(
                                           Icons.verified_user_outlined,
                                           size: 15,
-                                          color: Color(0xFF7C8FA8),
+                                          color: Color(0xFF6B7280),
                                         ),
                                         const SizedBox(width: 6),
                                         Text(
                                           'Akses terbatas khusus admin & petugas kampus',
-                                          style: GoogleFonts.poppins(
+                                          style: GoogleFonts.plusJakartaSans(
                                             fontSize: 11.5,
-                                            color: const Color(0xFF7C8FA8),
+                                            color: const Color(0xFF6B7280),
                                           ),
                                         ),
                                       ],
@@ -450,9 +450,9 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
                   'ParkSpot © 2026',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11.5,
-                    color: const Color(0xFF8A9BAE),
+                    color: const Color(0xFF94A3B8),
                   ),
                 ),
               ),
@@ -468,7 +468,7 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
       padding: const EdgeInsets.only(bottom: 7),
       child: Text(
         label,
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: const Color(0xFF0C223E),
@@ -484,38 +484,38 @@ class _AdminLoginPageState extends State<AdminLoginPage> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: GoogleFonts.poppins(
+      hintStyle: GoogleFonts.plusJakartaSans(
         fontSize: 13,
-        color: const Color(0xFFA0B0C4),
+        color: const Color(0xFF94A3B8),
       ),
       filled: true,
-      fillColor: const Color(0xFFF8FBFE),
+      fillColor: const Color(0xFFF8FBFF),
       prefixIcon: Icon(
         prefixIcon,
-        color: const Color(0xFF1976D2),
+        color: const Color(0xFF1258C7),
         size: 20,
       ),
       suffixIcon: suffixIcon,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE2EBF5)),
+        borderSide: const BorderSide(color: Color(0xFFE5EDF6)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE2EBF5)),
+        borderSide: const BorderSide(color: Color(0xFFE5EDF6)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF1976D2), width: 1.6),
+        borderSide: const BorderSide(color: Color(0xFF1258C7), width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE74C3C), width: 1.4),
+        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.4),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE74C3C), width: 1.6),
+        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.6),
       ),
     );
   }

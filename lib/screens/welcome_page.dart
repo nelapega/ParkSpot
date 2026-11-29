@@ -20,7 +20,7 @@ class WelcomePage extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFF8FBFE), Color(0xFFEFF5FC)],
+            colors: [Color(0xFFF8FBFF), Color(0xFFEEF4FF)],
           ),
         ),
         child: SafeArea(
@@ -47,7 +47,7 @@ class WelcomePage extends StatelessWidget {
                           Text(
                             'Selamat Datang di ParkSpot!',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF0C223E),
@@ -58,10 +58,10 @@ class WelcomePage extends StatelessWidget {
                           Text(
                             'Smart Parking for Campus',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 14,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF1976D2),
+                              color: const Color(0xFF1258C7),
                             ),
                           ),
                           const SizedBox(height: 10),
@@ -71,7 +71,7 @@ class WelcomePage extends StatelessWidget {
                             child: Text(
                               'Solusi parkir pintar untuk lingkungan kampus yang lebih tertib dan nyaman.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
                                 color: const Color(0xFF536780),
                                 height: 1.45,
@@ -113,9 +113,9 @@ class WelcomePage extends StatelessWidget {
                 padding: const EdgeInsets.only(bottom: 14),
                 child: Text(
                   'ParkSpot © 2026',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11.5,
-                    color: const Color(0xFF8A9BAE),
+                    color: const Color(0xFF94A3B8),
                   ),
                 ),
               ),
@@ -419,7 +419,7 @@ class _DiagonalRoadPainter extends CustomPainter {
         end: Alignment.topCenter,
         colors: [
           const Color(0xFF5A6B80),
-          const Color(0xFF8A9BAE),
+          const Color(0xFF94A3B8),
         ],
       ).createShader(Rect.fromLTWH(0, topY2, W, bottomY1 - topY2));
 
@@ -431,8 +431,8 @@ class _DiagonalRoadPainter extends CustomPainter {
         begin: Alignment.topCenter,
         end: Alignment.bottomCenter,
         colors: [
-          const Color(0xFFF8FBFE).withValues(alpha: 1.0),
-          const Color(0xFFF8FBFE).withValues(alpha: 0.0),
+          const Color(0xFFF8FBFF).withValues(alpha: 1.0),
+          const Color(0xFFF8FBFF).withValues(alpha: 0.0),
         ],
       ).createShader(Rect.fromLTWH(0, topY2 - 30, W, 50));
     final Path fadeRectTop = Path()
@@ -445,8 +445,8 @@ class _DiagonalRoadPainter extends CustomPainter {
         begin: Alignment.bottomCenter,
         end: Alignment.topCenter,
         colors: [
-          const Color(0xFFEFF5FC).withValues(alpha: 1.0),
-          const Color(0xFFEFF5FC).withValues(alpha: 0.0),
+          const Color(0xFFEEF4FF).withValues(alpha: 1.0),
+          const Color(0xFFEEF4FF).withValues(alpha: 0.0),
         ],
       ).createShader(Rect.fromLTWH(0, bottomY1 - 20, W, 36));
     final Path fadeRectBot = Path()
@@ -622,14 +622,14 @@ class _WelcomePillButton extends StatelessWidget {
         onPressed: onTap,
         style: ElevatedButton.styleFrom(
           backgroundColor:
-              isPrimary ? const Color(0xFF1976D2) : Colors.white,
+              isPrimary ? const Color(0xFF1258C7) : Colors.white,
           foregroundColor:
-              isPrimary ? Colors.white : const Color(0xFF1976D2),
+              isPrimary ? Colors.white : const Color(0xFF1258C7),
           elevation: isPrimary ? 4 : 0,
-          shadowColor: const Color(0xFF1976D2).withValues(alpha: 0.28),
+          shadowColor: const Color(0xFF1258C7).withValues(alpha: 0.28),
           side: isPrimary
               ? BorderSide.none
-              : const BorderSide(color: Color(0xFF1976D2), width: 1.6),
+              : const BorderSide(color: Color(0xFF1258C7), width: 1.6),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(32),
           ),
@@ -641,7 +641,7 @@ class _WelcomePillButton extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               label,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
               ),

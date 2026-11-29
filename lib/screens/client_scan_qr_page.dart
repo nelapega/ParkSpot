@@ -148,7 +148,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
         SnackBar(
           content: Text(
             'QR Code tidak valid untuk ParkSpot.',
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
           backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
@@ -185,7 +185,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
               const SizedBox(width: 12),
               Text(
                 'Memeriksa lokasi GPS...',
-                style: GoogleFonts.poppins(fontSize: 13),
+                style: GoogleFonts.plusJakartaSans(fontSize: 13),
               ),
             ],
           ),
@@ -218,7 +218,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
           SnackBar(
             content: Text(
               'Akses ditolak! Jarak kamu ${distance.round()}m dari Parkiran $locationCode (Maksimal 50m).',
-              style: GoogleFonts.poppins(fontSize: 13),
+              style: GoogleFonts.plusJakartaSans(fontSize: 13),
             ),
             backgroundColor: const Color(0xFFEF4444),
             behavior: SnackBarBehavior.floating,
@@ -249,7 +249,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
               const SizedBox(width: 12),
               Text(
                 'Lokasi valid! Memproses transaksi parkir...',
-                style: GoogleFonts.poppins(fontSize: 13),
+                style: GoogleFonts.plusJakartaSans(fontSize: 13),
               ),
             ],
           ),
@@ -311,7 +311,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
                   targetAction == 'MASUK'
                       ? 'Berhasil! Kendaraan masuk di Parkiran $locationCode.'
                       : 'Berhasil! Kendaraan keluar dari Parkiran $locationCode.',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 13,
                     fontWeight: FontWeight.w600,
                   ),
@@ -344,7 +344,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
 
       messenger.showSnackBar(
         SnackBar(
-          content: Text(errorMsg, style: GoogleFonts.poppins(fontSize: 13)),
+          content: Text(errorMsg, style: GoogleFonts.plusJakartaSans(fontSize: 13)),
           backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(
@@ -410,7 +410,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
                 child: Text(
                   'Arahkan kamera ke\nQR Code di lokasi parkir',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 15,
                     fontWeight: FontWeight.w500,
                     color: Colors.white,
@@ -462,7 +462,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
                             ),
                             Text(
                               'Scan QR Code',
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 19,
                                 fontWeight: FontWeight.w700,
                                 color: Colors.white,
@@ -484,7 +484,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
                             const SizedBox(width: 4),
                             Text(
                               _gpsStatusText,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12.5,
                                 fontWeight: FontWeight.w500,
                                 color: _gpsStatusColor,
@@ -550,7 +550,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
                         Text(
                           'Sistem akan mendeteksi otomatis status masuk atau keluar.',
                           textAlign: TextAlign.center,
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11.5,
                             color: Colors.white.withValues(alpha: 0.70),
                             shadows: [

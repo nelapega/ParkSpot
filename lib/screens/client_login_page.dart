@@ -76,9 +76,9 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
         SnackBar(
           content: Text(
             message,
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFFC0392B),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -90,9 +90,9 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
         SnackBar(
           content: Text(
             'Terjadi kesalahan. Silakan coba lagi.',
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFFC0392B),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -114,8 +114,8 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFF8FBFE),
-              Color(0xFFEFF5FC),
+              Color(0xFFF8FBFF),
+              Color(0xFFEEF4FF),
             ],
           ),
         ),
@@ -135,10 +135,10 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFE2EBF5)),
+                        border: Border.all(color: const Color(0xFFE5EDF6)),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+                            color: const Color(0xFF1258C7).withValues(alpha: 0.08),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -173,7 +173,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1976D2).withValues(alpha: 0.12),
+                                  color: const Color(0xFF1258C7).withValues(alpha: 0.12),
                                   blurRadius: 20,
                                   offset: const Offset(0, 6),
                                 ),
@@ -192,7 +192,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                           Text(
                             'Selamat Datang Kembali!',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF0C223E),
@@ -203,10 +203,10 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                           Text(
                             'Smart Parking for Campus',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF1976D2),
+                              color: const Color(0xFF1258C7),
                             ),
                           ),
                           const SizedBox(height: 8),
@@ -215,7 +215,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                             child: Text(
                               'Masuk ke akunmu untuk mengecek slot parkir dan layanan ParkSpot.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12.5,
                                 color: const Color(0xFF536780),
                                 height: 1.45,
@@ -232,7 +232,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                               border: Border.all(color: const Color(0xFFE5EDF6)),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+                                  color: const Color(0xFF1258C7).withValues(alpha: 0.08),
                                   blurRadius: 22,
                                   offset: const Offset(0, 8),
                                 ),
@@ -246,7 +246,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                 children: [
                                   Text(
                                     'Masuk Akun',
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 17,
                                       fontWeight: FontWeight.w700,
                                       color: const Color(0xFF0C223E),
@@ -255,9 +255,9 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                   const SizedBox(height: 4),
                                   Text(
                                     'Silakan lengkapi data login kamu di bawah ini.',
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
-                                      color: const Color(0xFF7C8FA8),
+                                      color: const Color(0xFF6B7280),
                                     ),
                                   ),
                                   const SizedBox(height: 20),
@@ -267,7 +267,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                   TextFormField(
                                     controller: _emailController,
                                     keyboardType: TextInputType.emailAddress,
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
                                     ),
@@ -294,7 +294,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                   TextFormField(
                                     controller: _passwordController,
                                     obscureText: _hidePassword,
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
                                     ),
@@ -311,7 +311,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                           _hidePassword
                                               ? Icons.visibility_off_outlined
                                               : Icons.visibility_outlined,
-                                          color: const Color(0xFF7C8FA8),
+                                          color: const Color(0xFF6B7280),
                                           size: 20,
                                         ),
                                       ),
@@ -332,10 +332,10 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                     child: ElevatedButton(
                                       onPressed: _isLoading ? null : _login,
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF1976D2),
+                                        backgroundColor: const Color(0xFF1258C7),
                                         foregroundColor: Colors.white,
                                         elevation: 4,
-                                        shadowColor: const Color(0xFF1976D2)
+                                        shadowColor: const Color(0xFF1258C7)
                                             .withValues(alpha: 0.35),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(30),
@@ -361,7 +361,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                                 const SizedBox(width: 10),
                                                 Text(
                                                   'Masuk',
-                                                  style: GoogleFonts.poppins(
+                                                  style: GoogleFonts.plusJakartaSans(
                                                     fontSize: 15,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -378,9 +378,9 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                     children: [
                                       Text(
                                         'Belum punya akun? ',
-                                        style: GoogleFonts.poppins(
+                                        style: GoogleFonts.plusJakartaSans(
                                           fontSize: 12.5,
-                                          color: const Color(0xFF7C8FA8),
+                                          color: const Color(0xFF6B7280),
                                         ),
                                       ),
                                       GestureDetector(
@@ -397,10 +397,10 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                               },
                                         child: Text(
                                           'Daftar Sekarang',
-                                          style: GoogleFonts.poppins(
+                                          style: GoogleFonts.plusJakartaSans(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w600,
-                                            color: const Color(0xFF1976D2),
+                                            color: const Color(0xFF1258C7),
                                           ),
                                         ),
                                       ),
@@ -423,9 +423,9 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
                   'ParkSpot © 2026',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11.5,
-                    color: const Color(0xFF8A9BAE),
+                    color: const Color(0xFF94A3B8),
                   ),
                 ),
               ),
@@ -441,7 +441,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
       padding: const EdgeInsets.only(bottom: 7),
       child: Text(
         label,
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: const Color(0xFF0C223E),
@@ -457,38 +457,38 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: GoogleFonts.poppins(
+      hintStyle: GoogleFonts.plusJakartaSans(
         fontSize: 13,
-        color: const Color(0xFFA0B0C4),
+        color: const Color(0xFF94A3B8),
       ),
       filled: true,
-      fillColor: const Color(0xFFF8FBFE),
+      fillColor: const Color(0xFFF8FBFF),
       prefixIcon: Icon(
         prefixIcon,
-        color: const Color(0xFF1976D2),
+        color: const Color(0xFF1258C7),
         size: 20,
       ),
       suffixIcon: suffixIcon,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE2EBF5)),
+        borderSide: const BorderSide(color: Color(0xFFE5EDF6)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE2EBF5)),
+        borderSide: const BorderSide(color: Color(0xFFE5EDF6)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF1976D2), width: 1.6),
+        borderSide: const BorderSide(color: Color(0xFF1258C7), width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE74C3C), width: 1.4),
+        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.4),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE74C3C), width: 1.6),
+        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.6),
       ),
     );
   }

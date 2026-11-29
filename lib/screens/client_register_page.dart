@@ -91,9 +91,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
         SnackBar(
           content: Text(
             e.toString().replaceFirst('Exception: ', ''),
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFFC0392B),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -118,9 +118,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
         SnackBar(
           content: Text(
             'Silakan upload foto STNK terlebih dahulu.',
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFFE67E22),
+          backgroundColor: const Color(0xFFF59E0B),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -172,9 +172,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
         SnackBar(
           content: Text(
             'Pendaftaran berhasil! Silakan login.',
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFF27AE60),
+          backgroundColor: const Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -207,9 +207,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
         SnackBar(
           content: Text(
             message,
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFFC0392B),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         ),
@@ -233,9 +233,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
         SnackBar(
           content: Text(
             'Pendaftaran gagal: $errorMessage',
-            style: GoogleFonts.poppins(fontSize: 13),
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
           ),
-          backgroundColor: const Color(0xFFC0392B),
+          backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
           duration: const Duration(seconds: 4),
@@ -258,8 +258,8 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              Color(0xFFF8FBFE),
-              Color(0xFFEFF5FC),
+              Color(0xFFF8FBFF),
+              Color(0xFFEEF4FF),
             ],
           ),
         ),
@@ -279,10 +279,10 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFE2EBF5)),
+                        border: Border.all(color: const Color(0xFFE5EDF6)),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+                            color: const Color(0xFF1258C7).withValues(alpha: 0.08),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -316,7 +316,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1976D2).withValues(alpha: 0.12),
+                                  color: const Color(0xFF1258C7).withValues(alpha: 0.12),
                                   blurRadius: 18,
                                   offset: const Offset(0, 5),
                                 ),
@@ -335,7 +335,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                           Text(
                             'Buat Akun Baru',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 22,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF0C223E),
@@ -346,10 +346,10 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                           Text(
                             'Smart Parking for Campus',
                             textAlign: TextAlign.center,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w600,
-                              color: const Color(0xFF1976D2),
+                              color: const Color(0xFF1258C7),
                             ),
                           ),
                           const SizedBox(height: 6),
@@ -358,7 +358,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                             child: Text(
                               'Daftarkan identitas dan kendaraanmu untuk akses parkir tertib dan aman.',
                               textAlign: TextAlign.center,
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12.5,
                                 color: const Color(0xFF536780),
                                 height: 1.45,
@@ -375,7 +375,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                               border: Border.all(color: const Color(0xFFE5EDF6)),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+                                  color: const Color(0xFF1258C7).withValues(alpha: 0.08),
                                   blurRadius: 22,
                                   offset: const Offset(0, 8),
                                 ),
@@ -399,7 +399,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                   TextFormField(
                                     controller: _nameController,
                                     textCapitalization: TextCapitalization.words,
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
                                     ),
@@ -421,7 +421,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                   TextFormField(
                                     controller: _plateController,
                                     textCapitalization: TextCapitalization.characters,
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w600,
                                       letterSpacing: 0.5,
@@ -443,8 +443,8 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                   // Kategori / Role
                                   _buildFieldLabel('Daftar Sebagai'),
                                   DropdownButtonFormField<String>(
-                                    value: _role,
-                                    style: GoogleFonts.poppins(
+                                    initialValue: _role,
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
                                     ),
@@ -493,7 +493,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                   TextFormField(
                                     controller: _emailController,
                                     keyboardType: TextInputType.emailAddress,
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
                                     ),
@@ -520,7 +520,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                   TextFormField(
                                     controller: _passwordController,
                                     obscureText: _hidePassword,
-                                    style: GoogleFonts.poppins(
+                                    style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
                                     ),
@@ -539,7 +539,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                           _hidePassword
                                               ? Icons.visibility_off_outlined
                                               : Icons.visibility_outlined,
-                                          color: const Color(0xFF7C8FA8),
+                                          color: const Color(0xFF6B7280),
                                           size: 20,
                                         ),
                                       ),
@@ -563,10 +563,10 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                     child: ElevatedButton(
                                       onPressed: _isLoading ? null : _register,
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF1976D2),
+                                        backgroundColor: const Color(0xFF1258C7),
                                         foregroundColor: Colors.white,
                                         elevation: 4,
-                                        shadowColor: const Color(0xFF1976D2)
+                                        shadowColor: const Color(0xFF1258C7)
                                             .withValues(alpha: 0.35),
                                         shape: RoundedRectangleBorder(
                                           borderRadius: BorderRadius.circular(30),
@@ -592,7 +592,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                                 const SizedBox(width: 10),
                                                 Text(
                                                   'Daftar Sekarang',
-                                                  style: GoogleFonts.poppins(
+                                                  style: GoogleFonts.plusJakartaSans(
                                                     fontSize: 15,
                                                     fontWeight: FontWeight.w600,
                                                   ),
@@ -609,9 +609,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                     children: [
                                       Text(
                                         'Sudah punya akun? ',
-                                        style: GoogleFonts.poppins(
+                                        style: GoogleFonts.plusJakartaSans(
                                           fontSize: 12.5,
-                                          color: const Color(0xFF7C8FA8),
+                                          color: const Color(0xFF6B7280),
                                         ),
                                       ),
                                       GestureDetector(
@@ -620,10 +620,10 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                             : () => Navigator.pop(context),
                                         child: Text(
                                           'Masuk',
-                                          style: GoogleFonts.poppins(
+                                          style: GoogleFonts.plusJakartaSans(
                                             fontSize: 12.5,
                                             fontWeight: FontWeight.w600,
-                                            color: const Color(0xFF1976D2),
+                                            color: const Color(0xFF1258C7),
                                           ),
                                         ),
                                       ),
@@ -646,9 +646,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
                   'ParkSpot © 2026',
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 11.5,
-                    color: const Color(0xFF8A9BAE),
+                    color: const Color(0xFF94A3B8),
                   ),
                 ),
               ),
@@ -668,19 +668,19 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: const Color(0xFF1976D2).withValues(alpha: 0.10),
+            color: const Color(0xFF1258C7).withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(
             icon,
             size: 16,
-            color: const Color(0xFF1976D2),
+            color: const Color(0xFF1258C7),
           ),
         ),
         const SizedBox(width: 8),
         Text(
           title,
-          style: GoogleFonts.poppins(
+          style: GoogleFonts.plusJakartaSans(
             fontSize: 13.5,
             fontWeight: FontWeight.w700,
             color: const Color(0xFF0C223E),
@@ -695,7 +695,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
       padding: const EdgeInsets.only(bottom: 7),
       child: Text(
         label,
-        style: GoogleFonts.poppins(
+        style: GoogleFonts.plusJakartaSans(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: const Color(0xFF0C223E),
@@ -710,10 +710,10 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
     return Container(
       width: double.infinity,
       decoration: BoxDecoration(
-        color: const Color(0xFFF8FBFE),
+        color: const Color(0xFFF8FBFF),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(
-          color: hasImage ? const Color(0xFF1976D2) : const Color(0xFFD7E3F1),
+          color: hasImage ? const Color(0xFF1258C7) : const Color(0xFFE5EDF6),
           width: hasImage ? 1.4 : 1.0,
         ),
       ),
@@ -735,7 +735,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
               children: [
                 const Icon(
                   Icons.check_circle_rounded,
-                  color: Color(0xFF27AE60),
+                  color: Color(0xFF10B981),
                   size: 18,
                 ),
                 const SizedBox(width: 6),
@@ -744,7 +744,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                     _stnkImage?.name ?? 'Foto STNK terpilih',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       fontWeight: FontWeight.w500,
                       color: const Color(0xFF2B4666),
@@ -762,14 +762,14 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                     icon: const Icon(Icons.refresh_rounded, size: 16),
                     label: Text(
                       'Ganti Foto',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFF1976D2),
-                      side: const BorderSide(color: Color(0xFF1976D2)),
+                      foregroundColor: const Color(0xFF1258C7),
+                      side: const BorderSide(color: Color(0xFF1258C7)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                       ),
@@ -784,14 +784,14 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                     icon: const Icon(Icons.delete_outline_rounded, size: 16),
                     label: Text(
                       'Hapus',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
                     ),
                     style: OutlinedButton.styleFrom(
-                      foregroundColor: const Color(0xFFE74C3C),
-                      side: const BorderSide(color: Color(0xFFE74C3C)),
+                      foregroundColor: const Color(0xFFEF4444),
+                      side: const BorderSide(color: Color(0xFFEF4444)),
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(20),
                       ),
@@ -805,19 +805,19 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+                color: const Color(0xFF1258C7).withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
                 Icons.cloud_upload_outlined,
                 size: 32,
-                color: Color(0xFF1976D2),
+                color: Color(0xFF1258C7),
               ),
             ),
             const SizedBox(height: 8),
             Text(
               'Unggah Foto STNK Asli',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 13,
                 fontWeight: FontWeight.w600,
                 color: const Color(0xFF0C223E),
@@ -826,9 +826,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
             const SizedBox(height: 2),
             Text(
               'Format JPG/PNG, ukuran maksimal 5 MB',
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
-                color: const Color(0xFF7C8FA8),
+                color: const Color(0xFF6B7280),
               ),
             ),
             const SizedBox(height: 12),
@@ -837,16 +837,16 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
               icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
               label: Text(
                 'Pilih Foto STNK',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 12.5,
                   fontWeight: FontWeight.w600,
                 ),
               ),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.white,
-                foregroundColor: const Color(0xFF1976D2),
+                foregroundColor: const Color(0xFF1258C7),
                 elevation: 0,
-                side: const BorderSide(color: Color(0xFF1976D2), width: 1.2),
+                side: const BorderSide(color: Color(0xFF1258C7), width: 1.2),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
@@ -866,38 +866,38 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
   }) {
     return InputDecoration(
       hintText: hintText,
-      hintStyle: GoogleFonts.poppins(
+      hintStyle: GoogleFonts.plusJakartaSans(
         fontSize: 13,
-        color: const Color(0xFFA0B0C4),
+        color: const Color(0xFF94A3B8),
       ),
       filled: true,
-      fillColor: const Color(0xFFF8FBFE),
+      fillColor: const Color(0xFFF8FBFF),
       prefixIcon: Icon(
         prefixIcon,
-        color: const Color(0xFF1976D2),
+        color: const Color(0xFF1258C7),
         size: 20,
       ),
       suffixIcon: suffixIcon,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE2EBF5)),
+        borderSide: const BorderSide(color: Color(0xFFE5EDF6)),
       ),
       enabledBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE2EBF5)),
+        borderSide: const BorderSide(color: Color(0xFFE5EDF6)),
       ),
       focusedBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFF1976D2), width: 1.6),
+        borderSide: const BorderSide(color: Color(0xFF1258C7), width: 1.6),
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE74C3C), width: 1.4),
+        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.4),
       ),
       focusedErrorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFE74C3C), width: 1.6),
+        borderSide: const BorderSide(color: Color(0xFFEF4444), width: 1.6),
       ),
     );
   }

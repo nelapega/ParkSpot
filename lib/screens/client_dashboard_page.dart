@@ -3,7 +3,6 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../theme/app_theme.dart';
 import 'client_history_page.dart';
 import 'client_profile_page.dart';
 import 'client_scan_qr_page.dart';
@@ -60,7 +59,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
               const SizedBox(width: 10),
               Text(
                 'Informasi Parkir',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                   color: const Color(0xFF0C223E),
@@ -86,7 +85,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
               onPressed: () => Navigator.pop(dialogContext),
               child: Text(
                 'Tutup',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w600,
                   color: const Color(0xFF1258C7),
                 ),
@@ -140,7 +139,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
             children: [
               Text(
                 name,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.plusJakartaSans(
                   fontWeight: FontWeight.w700,
                   fontSize: 13,
                   color: const Color(0xFF0C223E),
@@ -149,7 +148,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
               const SizedBox(height: 4),
               Text(
                 '$available slot tersedia dari $capacity kapasitas.',
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 12,
                   color: const Color(0xFF536780),
                 ),
@@ -157,7 +156,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
               const SizedBox(height: 4),
               Text(
                 statusText,
-                style: GoogleFonts.poppins(
+                style: GoogleFonts.plusJakartaSans(
                   color: statusColor,
                   fontWeight: FontWeight.w700,
                   fontSize: 11,
@@ -279,7 +278,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
             const SizedBox(height: 4),
             Text(
               label,
-              style: GoogleFonts.poppins(
+              style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
                 color: isSelected ? const Color(0xFF1258C7) : const Color(0xFF94A3B8),
@@ -368,7 +367,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
 
                               return Text(
                                 'Halo, $displayName! 👋',
-                                style: GoogleFonts.poppins(
+                                style: GoogleFonts.plusJakartaSans(
                                   fontSize: 24,
                                   fontWeight: FontWeight.w700,
                                   color: Colors.white,
@@ -380,7 +379,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                         else
                           Text(
                             'Halo, Pengguna! 👋',
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 24,
                               fontWeight: FontWeight.w700,
                               color: Colors.white,
@@ -390,7 +389,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                         const SizedBox(height: 6),
                         Text(
                           'Selamat datang di ParkSpot. Cek\nketersediaan parkir.',
-                          style: GoogleFonts.poppins(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 13,
                             color: Colors.white.withValues(alpha: 0.88),
                             height: 1.45,
@@ -468,7 +467,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                       const SizedBox(width: 10),
                       Text(
                         'Scan QR Parkir',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 16,
                           fontWeight: FontWeight.w600,
                         ),
@@ -480,7 +479,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                 Center(
                   child: Text(
                     'Pindai QR untuk otomatis masuk/keluar',
-                    style: GoogleFonts.poppins(
+                    style: GoogleFonts.plusJakartaSans(
                       fontSize: 12,
                       color: const Color(0xFF6B7280),
                     ),
@@ -494,7 +493,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                   children: [
                     Text(
                       'Riwayat Parkir',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 18,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF0C223E),
@@ -513,7 +512,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                           children: [
                             Text(
                               'Lihat semua',
-                              style: GoogleFonts.poppins(
+                              style: GoogleFonts.plusJakartaSans(
                                 fontSize: 13,
                                 fontWeight: FontWeight.w600,
                                 color: const Color(0xFF1258C7),
@@ -622,7 +621,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                       name,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 13,
                         fontWeight: FontWeight.w700,
                         color: const Color(0xFF0C223E),
@@ -639,7 +638,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                   children: [
                     TextSpan(
                       text: '$available',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 24,
                         fontWeight: FontWeight.w800,
                         color: const Color(0xFF0C223E),
@@ -647,7 +646,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                     ),
                     TextSpan(
                       text: ' / $safeCapacity',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 14,
                         fontWeight: FontWeight.w600,
                         color: const Color(0xFF0C223E),
@@ -679,7 +678,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                 ),
                 child: Text(
                   badgeText,
-                  style: GoogleFonts.poppins(
+                  style: GoogleFonts.plusJakartaSans(
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
                     color: badgeColor,
@@ -756,7 +755,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                     children: [
                       Text(
                         'Belum Ada Riwayat Parkir',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: const Color(0xFF0C223E),
@@ -765,7 +764,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                       const SizedBox(height: 2),
                       Text(
                         'Aktivitas parkirmu akan tercatat otomatis di sini.',
-                        style: GoogleFonts.poppins(
+                        style: GoogleFonts.plusJakartaSans(
                           fontSize: 11.5,
                           color: const Color(0xFF6B7280),
                         ),
@@ -843,7 +842,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                         children: [
                           Text(
                             locationName,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 13.5,
                               fontWeight: FontWeight.w700,
                               color: const Color(0xFF0C223E),
@@ -852,7 +851,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                           const SizedBox(height: 3),
                           Text(
                             timeRangeStr,
-                            style: GoogleFonts.poppins(
+                            style: GoogleFonts.plusJakartaSans(
                               fontSize: 11.5,
                               color: const Color(0xFF6B7280),
                             ),

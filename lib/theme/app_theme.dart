@@ -6,60 +6,60 @@ class AppTheme {
   AppTheme._();
 
   // ==========================================
-  // PALET WARNA PARKSPOT (SOFT BLUE)
+  // PALET WARNA PARKSPOT (ROYAL BLUE)
+  // Mengikuti warna biru pada header dashboard.
   // ==========================================
 
-  // Biru utama yang lebih lembut untuk aksen, ikon, dan progres.
-  static const Color primaryBlue = Color(0xFF5B8DEF);
+  // Biru utama untuk aksen, ikon, dan progres.
+  static const Color primaryBlue = Color(0xFF1258C7);
 
-  // Biru yang sedikit lebih pekat untuk tombol dan teks penting,
-  // agar tetap nyaman dibaca.
-  static const Color primaryStrong = Color(0xFF4A73D9);
-  static const Color primaryDeep = Color(0xFF3B5FB8);
+  // Biru utama untuk tombol dan teks penting.
+  static const Color primaryStrong = Color(0xFF1258C7);
+  static const Color primaryDeep = Color(0xFF0C48BC);
 
-  // Biru navy lembut untuk teks.
-  static const Color darkBlue = Color(0xFF2B4666);
+  // Biru navy untuk teks.
+  static const Color darkBlue = Color(0xFF0C223E);
 
-  // Latar belakang dengan sentuhan biru sangat muda.
-  static const Color background = Color(0xFFF5F9FF);
+  // Latar belakang bersih dengan sentuhan biru sangat muda.
+  static const Color background = Color(0xFFF7FAFD);
   static const Color cardWhite = Colors.white;
 
   // Warna pendukung.
-  static const Color softBlue = Color(0xFFEAF2FF);
-  static const Color softBlueStrong = Color(0xFFDCE9FF);
-  static const Color border = Color(0xFFE4ECF9);
-  static const Color muted = Color(0xFF7C8FA8);
+  static const Color softBlue = Color(0xFFEEF4FF);
+  static const Color softBlueStrong = Color(0xFFDCE8FF);
+  static const Color border = Color(0xFFE5EDF6);
+  static const Color muted = Color(0xFF6B7280);
 
-  // Warna status parkir yang lebih lembut.
-  static const Color slotAvailable = Color(0xFF47B881);
-  static const Color slotOccupied = Color(0xFFEF6B6B);
-  static const Color warning = Color(0xFFF2B45C);
+  // Warna status parkir.
+  static const Color slotAvailable = Color(0xFF10B981);
+  static const Color slotOccupied = Color(0xFFEF4444);
+  static const Color warning = Color(0xFFF59E0B);
 
   // ==========================================
   // GRADIEN
   // ==========================================
 
   static const LinearGradient primaryGradient = LinearGradient(
-    colors: [Color(0xFF6F9BF3), Color(0xFF4A73D9)],
+    colors: [Color(0xFF1258C7), Color(0xFF0C48BC)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient deepGradient = LinearGradient(
-    colors: [Color(0xFF5B8DEF), Color(0xFF3B5FB8)],
+    colors: [Color(0xFF0C48BC), Color(0xFF083A9A)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
   static const LinearGradient softGradient = LinearGradient(
-    colors: [Color(0xFFF8FBFF), Color(0xFFEDF4FF)],
+    colors: [Color(0xFFF8FBFF), Color(0xFFEEF4FF)],
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
   );
 
   static const List<BoxShadow> softShadow = [
     BoxShadow(
-      color: Color(0x144A73D9),
+      color: Color(0x141258C7),
       blurRadius: 24,
       offset: Offset(0, 10),
     ),
@@ -86,8 +86,8 @@ class AppTheme {
       scaffoldBackgroundColor: background,
       splashFactory: InkRipple.splashFactory,
 
-      // Font Poppins untuk seluruh aplikasi.
-      textTheme: GoogleFonts.poppinsTextTheme().apply(
+      // Font Plus Jakarta Sans untuk seluruh aplikasi.
+      textTheme: GoogleFonts.plusJakartaSansTextTheme().apply(
         bodyColor: darkBlue,
         displayColor: darkBlue,
       ),
@@ -134,7 +134,7 @@ class AppTheme {
       // Form input.
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFF9FBFF),
+        fillColor: const Color(0xFFF8FBFF),
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 16,
@@ -176,7 +176,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: GoogleFonts.poppins(
+          textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -192,7 +192,7 @@ class AppTheme {
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(14),
           ),
-          textStyle: GoogleFonts.poppins(
+          textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 14,
             fontWeight: FontWeight.w600,
           ),
@@ -202,7 +202,7 @@ class AppTheme {
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           foregroundColor: primaryStrong,
-          textStyle: GoogleFonts.poppins(
+          textStyle: GoogleFonts.plusJakartaSans(
             fontSize: 13,
             fontWeight: FontWeight.w600,
           ),
@@ -254,16 +254,16 @@ class AppTheme {
         backgroundColor: Colors.white,
         surfaceTintColor: Colors.transparent,
         elevation: 8,
-        shadowColor: const Color(0x1F4A73D9),
+        shadowColor: const Color(0x1F1258C7),
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(24),
         ),
-        titleTextStyle: GoogleFonts.poppins(
+        titleTextStyle: GoogleFonts.plusJakartaSans(
           color: darkBlue,
           fontSize: 18,
           fontWeight: FontWeight.w700,
         ),
-        contentTextStyle: GoogleFonts.poppins(
+        contentTextStyle: GoogleFonts.plusJakartaSans(
           color: muted,
           fontSize: 13,
           height: 1.5,
@@ -278,11 +278,11 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
         ),
-        labelStyle: GoogleFonts.poppins(
+        labelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 12,
           color: muted,
         ),
-        secondaryLabelStyle: GoogleFonts.poppins(
+        secondaryLabelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 12,
           fontWeight: FontWeight.w600,
           color: primaryStrong,

@@ -191,7 +191,7 @@ class _SplashScreenState extends State<SplashScreen>
                     // TEKS JUDUL "ParkSpot"
                     Text(
                       'ParkSpot',
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 50,
                         fontWeight: FontWeight.w700,
                         color: Colors.white,
@@ -212,7 +212,7 @@ class _SplashScreenState extends State<SplashScreen>
                     Text(
                       'Smart Parking,\nSmarter Campus',
                       textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
+                      style: GoogleFonts.plusJakartaSans(
                         fontSize: 24,
                         fontWeight: FontWeight.w500,
                         color: Colors.white.withValues(alpha: 0.95),
