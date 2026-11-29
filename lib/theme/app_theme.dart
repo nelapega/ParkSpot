@@ -1,4 +1,3 @@
-
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
@@ -58,11 +57,7 @@ class AppTheme {
   );
 
   static const List<BoxShadow> softShadow = [
-    BoxShadow(
-      color: Color(0x141258C7),
-      blurRadius: 24,
-      offset: Offset(0, 10),
-    ),
+    BoxShadow(color: Color(0x141258C7), blurRadius: 24, offset: Offset(0, 10)),
   ];
 
   // ==========================================
@@ -70,15 +65,16 @@ class AppTheme {
   // ==========================================
 
   static ThemeData get lightTheme {
-    final colorScheme = ColorScheme.fromSeed(
-      seedColor: primaryBlue,
-      brightness: Brightness.light,
-    ).copyWith(
-      primary: primaryStrong,
-      secondary: primaryBlue,
-      surface: cardWhite,
-      error: slotOccupied,
-    );
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: primaryBlue,
+          brightness: Brightness.light,
+        ).copyWith(
+          primary: primaryStrong,
+          secondary: primaryBlue,
+          surface: cardWhite,
+          error: slotOccupied,
+        );
 
     return ThemeData(
       useMaterial3: true,
@@ -242,9 +238,7 @@ class AppTheme {
           fontSize: 13,
           height: 1.4,
         ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(14),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         insetPadding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
         elevation: 4,
       ),
@@ -255,9 +249,7 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         elevation: 8,
         shadowColor: const Color(0x1F1258C7),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(24),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
         titleTextStyle: GoogleFonts.plusJakartaSans(
           color: darkBlue,
           fontSize: 18,
@@ -275,13 +267,8 @@ class AppTheme {
         backgroundColor: Colors.white,
         selectedColor: softBlueStrong,
         side: const BorderSide(color: border),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
-        ),
-        labelStyle: GoogleFonts.plusJakartaSans(
-          fontSize: 12,
-          color: muted,
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        labelStyle: GoogleFonts.plusJakartaSans(fontSize: 12, color: muted),
         secondaryLabelStyle: GoogleFonts.plusJakartaSans(
           fontSize: 12,
           fontWeight: FontWeight.w600,

@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:file_saver/file_saver.dart';
@@ -142,6 +143,50 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
       );
 
       await _loadSettings();
+    }
+  }
+
+  // ==========================================
+  // LOGOUT ADMIN
+  // ==========================================
+
+  Future<void> _logout() async {
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) {
+        return AlertDialog(
+          title: const Text('Keluar Admin'),
+          content: const Text(
+            'Apakah kamu yakin ingin keluar dari akun Admin?',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext, false),
+              child: const Text('Batal'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(dialogContext, true),
+              child: const Text('Keluar'),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
+    try {
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      Navigator.of(context).popUntil((route) => route.isFirst);
+    } catch (e) {
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal keluar: $e')));
     }
   }
 
@@ -584,6 +629,39 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
               trailing: const Text(
                 'v1.0.0',
                 style: TextStyle(color: AppTheme.muted, fontSize: 11),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 20),
+
+          SizedBox(
+            width: double.infinity,
+            height: 48,
+            child: OutlinedButton.icon(
+              onPressed: _logout,
+              icon: const Icon(
+                Icons.logout_rounded,
+                size: 18,
+                color: Color(0xFFDC2626),
+              ),
+              label: const Text(
+                'Keluar Akun',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w700,
+                  color: Color(0xFFDC2626),
+                ),
+              ),
+              style: OutlinedButton.styleFrom(
+                backgroundColor: const Color(0xFFFEE2E2),
+                side: const BorderSide(
+                  color: Color(0xFFFECACA),
+                  width: 1.2,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
               ),
             ),
           ),
