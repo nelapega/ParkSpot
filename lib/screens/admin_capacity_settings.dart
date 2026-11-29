@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 
@@ -13,25 +14,15 @@ class AdminCapacitySettings extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const Text(
+        Text(
           'Kelola Kapasitas Parkir',
-          style: TextStyle(
-            color: AppTheme.darkBlue,
-            fontSize: 18,
+          style: GoogleFonts.plusJakartaSans(
+            color: const Color(0xFF0C223E),
+            fontSize: 16,
             fontWeight: FontWeight.w700,
           ),
         ),
-
-        const SizedBox(height: 6),
-
-        const Text(
-          'Atur jumlah maksimal kendaraan yang dapat '
-          'ditampung di setiap lokasi parkir.',
-          style: TextStyle(color: AppTheme.muted, fontSize: 12, height: 1.5),
-        ),
-
-        const SizedBox(height: 14),
-
+        const SizedBox(height: 10),
         StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
           stream: FirebaseFirestore.instance
               .collection(_collectionName)
@@ -57,65 +48,35 @@ class AdminCapacitySettings extends StatelessWidget {
             final ictData = locations['ICT'];
             final puData = locations['PU'];
 
-            return Column(
+            return Row(
               children: [
-                _buildLocationCard(
-                  context,
-                  code: 'ICT',
-                  name: 'Parkiran ICT',
-                  data: ictData,
-                  icon: Icons.apartment_rounded,
+                Expanded(
+                  child: _buildLocationCard(
+                    context,
+                    code: 'ICT',
+                    name: 'Parkiran ICT',
+                    data: ictData,
+                  ),
                 ),
-
-                const SizedBox(height: 12),
-
-                _buildLocationCard(
-                  context,
-                  code: 'PU',
-                  name: 'Parkiran PU',
-                  data: puData,
-                  icon: Icons.business_rounded,
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _buildLocationCard(
+                    context,
+                    code: 'PU',
+                    name: 'Parkiran PU',
+                    data: puData,
+                  ),
                 ),
               ],
             );
           },
-        ),
-
-        const SizedBox(height: 12),
-
-        Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: AppTheme.softBlue,
-            borderRadius: BorderRadius.circular(14),
-          ),
-          child: const Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Icon(Icons.info_outline, color: AppTheme.primaryBlue),
-              SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  'Perubahan kapasitas hanya dapat dilakukan '
-                  'oleh Admin. Kapasitas baru tidak boleh '
-                  'lebih kecil daripada jumlah kendaraan '
-                  'yang sedang terparkir.',
-                  style: TextStyle(
-                    color: AppTheme.darkBlue,
-                    fontSize: 12,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-            ],
-          ),
         ),
       ],
     );
   }
 
   // ==========================================
-  // KARTU LOKASI PARKIR
+  // KARTU LOKASI PARKIR (RINGKAS 2 KOLOM)
   // ==========================================
 
   Widget _buildLocationCard(
@@ -123,7 +84,6 @@ class AdminCapacitySettings extends StatelessWidget {
     required String code,
     required String name,
     required Map<String, dynamic>? data,
-    required IconData icon,
   }) {
     if (data == null) {
       return _buildErrorCard('Data $name tidak ditemukan.');
@@ -131,123 +91,88 @@ class AdminCapacitySettings extends StatelessWidget {
 
     final capacity = _toInt(data['capacity']);
     final occupied = _toInt(data['occupied']);
-    final available = (capacity - occupied).clamp(
-      0,
-      capacity > 0 ? capacity : 0,
-    );
 
-    return Card(
-      color: Colors.white,
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  width: 45,
-                  height: 45,
-                  decoration: BoxDecoration(
-                    color: AppTheme.softBlue,
-                    borderRadius: BorderRadius.circular(13),
-                  ),
-                  child: Icon(icon, color: AppTheme.primaryBlue, size: 25),
-                ),
-
-                const SizedBox(width: 12),
-
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        name,
-                        style: const TextStyle(
-                          color: AppTheme.darkBlue,
-                          fontWeight: FontWeight.w700,
-                          fontSize: 15,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'ID Lokasi: $code',
-                        style: const TextStyle(
-                          color: AppTheme.muted,
-                          fontSize: 11,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-
-                IconButton(
-                  tooltip: 'Ubah kapasitas',
-                  onPressed: capacity > 0
-                      ? () => _showEditDialog(
-                          context,
-                          code: code,
-                          name: name,
-                          currentCapacity: capacity,
-                          currentOccupied: occupied,
-                        )
-                      : null,
-                  icon: const Icon(
-                    Icons.edit_outlined,
-                    color: AppTheme.primaryBlue,
-                  ),
-                ),
-              ],
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFE8EEF8)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0C223E).withValues(alpha: 0.04),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: GoogleFonts.plusJakartaSans(
+              color: const Color(0xFF0C223E),
+              fontWeight: FontWeight.w700,
+              fontSize: 13.5,
             ),
-
-            const SizedBox(height: 18),
-
-            Row(
-              children: [
-                Expanded(
-                  child: _CapacityInfo(
-                    label: 'Kapasitas',
-                    value: capacity,
-                    color: AppTheme.primaryBlue,
-                  ),
-                ),
-                Expanded(
-                  child: _CapacityInfo(
-                    label: 'Terisi',
-                    value: occupied,
-                    color: Colors.orange,
-                  ),
-                ),
-                Expanded(
-                  child: _CapacityInfo(
-                    label: 'Tersedia',
-                    value: available,
-                    color: const Color(0xFF21966D),
-                  ),
-                ),
-              ],
+          ),
+          const SizedBox(height: 6),
+          Text(
+            '$capacity Slot',
+            style: GoogleFonts.plusJakartaSans(
+              color: const Color(0xFF0C223E),
+              fontWeight: FontWeight.w800,
+              fontSize: 21,
+              height: 1.15,
             ),
-
-            const SizedBox(height: 16),
-
-            SizedBox(
-              width: double.infinity,
-              child: OutlinedButton.icon(
-                onPressed: capacity > 0
-                    ? () => _showEditDialog(
+          ),
+          const SizedBox(height: 3),
+          Text(
+            'Terisi: $occupied',
+            style: GoogleFonts.plusJakartaSans(
+              color: const Color(0xFF64748B),
+              fontSize: 12,
+              fontWeight: FontWeight.w500,
+            ),
+          ),
+          const SizedBox(height: 12),
+          SizedBox(
+            width: double.infinity,
+            height: 36,
+            child: OutlinedButton(
+              onPressed: capacity > 0
+                  ? () => _showEditDialog(
                         context,
                         code: code,
                         name: name,
                         currentCapacity: capacity,
                         currentOccupied: occupied,
                       )
-                    : null,
-                icon: const Icon(Icons.edit_rounded, size: 18),
-                label: const Text('Ubah Kapasitas'),
+                  : null,
+              style: OutlinedButton.styleFrom(
+                foregroundColor: const Color(0xFF1258C7),
+                side: const BorderSide(
+                  color: Color(0xFF1258C7),
+                  width: 1.2,
+                ),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(999),
+                ),
+                padding: EdgeInsets.zero,
+              ),
+              child: Text(
+                'Ubah',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -276,24 +201,26 @@ class AdminCapacitySettings extends StatelessWidget {
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
               ),
-              title: Text('Ubah Kapasitas $code'),
+              title: Text(
+                'Ubah Kapasitas $code',
+                style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+              ),
               content: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
                     name,
-                    style: const TextStyle(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppTheme.muted,
                       fontSize: 12,
                     ),
                   ),
-
                   const SizedBox(height: 16),
-
                   TextField(
                     controller: controller,
                     keyboardType: TextInputType.number,
+                    style: GoogleFonts.plusJakartaSans(),
                     decoration: InputDecoration(
                       labelText: 'Kapasitas baru',
                       suffixText: 'slot',
@@ -301,13 +228,11 @@ class AdminCapacitySettings extends StatelessWidget {
                       errorText: validationError,
                     ),
                   ),
-
                   const SizedBox(height: 12),
-
                   Text(
                     'Jumlah kendaraan yang sedang terparkir: '
                     '$currentOccupied kendaraan.',
-                    style: const TextStyle(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppTheme.muted,
                       fontSize: 11,
                       height: 1.5,
@@ -315,7 +240,6 @@ class AdminCapacitySettings extends StatelessWidget {
                   ),
                 ],
               ),
-
               actions: [
                 TextButton(
                   onPressed: () {
@@ -323,7 +247,6 @@ class AdminCapacitySettings extends StatelessWidget {
                   },
                   child: const Text('Batal'),
                 ),
-
                 FilledButton(
                   onPressed: () {
                     final value = int.tryParse(controller.text.trim());
@@ -397,21 +320,27 @@ class AdminCapacitySettings extends StatelessWidget {
   // ==========================================
 
   Widget _buildErrorCard(String message) {
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            const Icon(Icons.info_outline, color: Colors.orange),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Text(
-                message,
-                style: const TextStyle(color: AppTheme.muted, fontSize: 12),
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFFE8EEF8)),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.info_outline, color: Colors.orange, size: 20),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              message,
+              style: GoogleFonts.plusJakartaSans(
+                color: AppTheme.muted,
+                fontSize: 12,
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -425,47 +354,5 @@ class AdminCapacitySettings extends StatelessWidget {
     if (value is num) return value.toInt();
 
     return int.tryParse(value?.toString() ?? '') ?? 0;
-  }
-}
-
-// ==========================================
-// INFORMASI KAPASITAS
-// ==========================================
-
-class _CapacityInfo extends StatelessWidget {
-  final String label;
-  final int value;
-  final Color color;
-
-  const _CapacityInfo({
-    required this.label,
-    required this.value,
-    required this.color,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          label,
-          style: const TextStyle(color: AppTheme.muted, fontSize: 11),
-        ),
-        const SizedBox(height: 5),
-        Text(
-          '$value',
-          style: TextStyle(
-            color: color,
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-          ),
-        ),
-        const Text(
-          'slot',
-          style: TextStyle(color: AppTheme.muted, fontSize: 10),
-        ),
-      ],
-    );
   }
 }

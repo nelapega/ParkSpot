@@ -3,10 +3,11 @@ import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:qr_flutter/qr_flutter.dart';
 import 'package:file_saver/file_saver.dart';
-import 'admin_capacity_settings.dart';
 
+import 'admin_capacity_settings.dart';
 import '../theme/app_theme.dart';
 
 class AdminSettingsPage extends StatefulWidget {
@@ -83,9 +84,8 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
         });
       }
 
-      final refreshedSnapshot = snapshot.exists
-          ? snapshot
-          : await _settingsRef.get();
+      final refreshedSnapshot =
+          snapshot.exists ? snapshot : await _settingsRef.get();
 
       final data = refreshedSnapshot.data() ?? {};
 
@@ -93,11 +93,8 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
 
       setState(() {
         _notificationsEnabled = data['notificationsEnabled'] as bool? ?? true;
-
         _autoResetEnabled = data['autoResetEnabled'] as bool? ?? true;
-
         _fullParkingLimit = data['fullParkingLimit'] as String? ?? '10%';
-
         _settingsError = null;
       });
     } catch (error) {
@@ -155,9 +152,16 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
       context: context,
       builder: (dialogContext) {
         return AlertDialog(
-          title: const Text('Keluar Admin'),
-          content: const Text(
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+          ),
+          title: Text(
+            'Keluar Admin',
+            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
+          ),
+          content: Text(
             'Apakah kamu yakin ingin keluar dari akun Admin?',
+            style: GoogleFonts.plusJakartaSans(),
           ),
           actions: [
             TextButton(
@@ -184,9 +188,9 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Gagal keluar: $e')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Gagal keluar: $e')),
+      );
     }
   }
 
@@ -211,9 +215,9 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
             children: [
               const Icon(Icons.error_outline, color: Colors.red, size: 42),
               const SizedBox(height: 12),
-              const Text(
+              Text(
                 'Gagal memuat pengaturan Admin.',
-                style: TextStyle(
+                style: GoogleFonts.plusJakartaSans(
                   color: AppTheme.darkBlue,
                   fontWeight: FontWeight.w600,
                 ),
@@ -222,7 +226,10 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
               Text(
                 _settingsError!,
                 textAlign: TextAlign.center,
-                style: const TextStyle(color: AppTheme.muted, fontSize: 11),
+                style: GoogleFonts.plusJakartaSans(
+                  color: AppTheme.muted,
+                  fontSize: 11,
+                ),
               ),
               const SizedBox(height: 12),
               ElevatedButton.icon(
@@ -243,398 +250,376 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
     }
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
+      physics: const BouncingScrollPhysics(),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // JUDUL
+          // ── 1. HEADER BERSIH ────────────────────────────────────
           Text(
             'Pengaturan',
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-              color: AppTheme.darkBlue,
+            style: GoogleFonts.plusJakartaSans(
+              color: const Color(0xFF0C223E),
+              fontSize: 22,
               fontWeight: FontWeight.w700,
             ),
           ),
 
-          const SizedBox(height: 6),
+          const SizedBox(height: 18),
 
-          Text(
-            'Atur preferensi dan sistem parkir ParkSpot.',
-            style: Theme.of(
-              context,
-            ).textTheme.bodyMedium?.copyWith(color: AppTheme.muted),
-          ),
-
-          const SizedBox(height: 24),
-
-          // =====================================
-          // AKUN ADMIN
-          // =====================================
+          // ── AKUN ADMIN ──────────────────────────────────────────
           _sectionTitle('Akun Admin'),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
 
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  Container(
-                    width: 54,
-                    height: 54,
-                    decoration: BoxDecoration(
-                      color: AppTheme.softBlue,
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    child: const Icon(
-                      Icons.admin_panel_settings_rounded,
-                      color: AppTheme.primaryBlue,
-                      size: 30,
-                    ),
-                  ),
-                  const SizedBox(width: 14),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Admin ParkSpot',
-                          style: TextStyle(
-                            color: AppTheme.darkBlue,
-                            fontSize: 15,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        SizedBox(height: 5),
-                        Text(
-                          'Petugas keamanan kampus',
-                          style: TextStyle(
-                            color: AppTheme.muted,
-                            fontSize: 12,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  const Icon(
-                    Icons.verified_user_outlined,
-                    color: AppTheme.slotAvailable,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 26),
-
-          // =====================================
-          // NOTIFIKASI
-          // =====================================
-          _sectionTitle('Notifikasi'),
-          const SizedBox(height: 12),
-
-          Card(
-            child: SwitchListTile(
-              value: _notificationsEnabled,
-              onChanged: (value) {
-                setState(() {
-                  _notificationsEnabled = value;
-                });
-
-                _saveSetting('notificationsEnabled', value);
-              },
-              secondary: const Icon(
-                Icons.notifications_active_outlined,
-                color: AppTheme.primaryBlue,
-                size: 27,
-              ),
-              title: const Text(
-                'Notifikasi Parkiran',
-                style: TextStyle(
-                  color: AppTheme.darkBlue,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 14,
+          Container(
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE8EEF8)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0C223E).withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
                 ),
-              ),
-              subtitle: const Text(
-                'Peringatan saat parkiran hampir penuh.',
-                style: TextStyle(color: AppTheme.muted, fontSize: 12),
-              ),
-              activeThumbColor: AppTheme.primaryBlue,
+              ],
+            ),
+            child: Row(
+              children: [
+                Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFEAF2FF),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'P',
+                    style: GoogleFonts.plusJakartaSans(
+                      color: const Color(0xFF1258C7),
+                      fontSize: 20,
+                      fontWeight: FontWeight.w800,
+                      height: 1,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Admin ParkSpot',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: const Color(0xFF0C223E),
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        'Petugas Keamanan Kampus',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: const Color(0xFF64748B),
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                const Icon(
+                  Icons.verified_user_outlined,
+                  color: Color(0xFF16A34A),
+                  size: 22,
+                ),
+              ],
             ),
           ),
 
-          const SizedBox(height: 12),
+          const SizedBox(height: 22),
 
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Row(
+          // ── 2. KELOLA KAPASITAS PARKIR (2 KOLOM SEJAJAR) ────────
+          const AdminCapacitySettings(),
+
+          const SizedBox(height: 22),
+
+          // ── 3. KELOLA QR CODE (GRID 2x2) ────────────────────────
+          _sectionTitle('Kelola QR Code'),
+          const SizedBox(height: 10),
+
+          Row(
+            children: [
+              Expanded(child: _buildQrGridCard(_qrCodes[0])),
+              const SizedBox(width: 10),
+              Expanded(child: _buildQrGridCard(_qrCodes[1])),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Row(
+            children: [
+              Expanded(child: _buildQrGridCard(_qrCodes[2])),
+              const SizedBox(width: 10),
+              Expanded(child: _buildQrGridCard(_qrCodes[3])),
+            ],
+          ),
+
+          const SizedBox(height: 22),
+
+          // ── 4. PREFERENSI & RESET (1 KARTU TERKELOMPOK) ─────────
+          _sectionTitle('Preferensi & Reset'),
+          const SizedBox(height: 10),
+
+          Container(
+            decoration: BoxDecoration(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: const Color(0xFFE8EEF8)),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF0C223E).withValues(alpha: 0.04),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+            ),
+            child: Column(
+              children: [
+                // Baris 1: Notifikasi Parkiran
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
                     children: [
-                      Icon(
-                        Icons.warning_amber_rounded,
-                        color: AppTheme.warning,
-                        size: 25,
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF2FF),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.notifications_none_rounded,
+                          color: Color(0xFF1258C7),
+                          size: 20,
+                        ),
                       ),
-                      SizedBox(width: 10),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Notifikasi Parkiran',
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF0C223E),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Peringatan saat parkiran hampir penuh.',
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF64748B),
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Switch(
+                        value: _notificationsEnabled,
+                        onChanged: (value) {
+                          setState(() {
+                            _notificationsEnabled = value;
+                          });
+                          _saveSetting('notificationsEnabled', value);
+                        },
+                        activeThumbColor: Colors.white,
+                        activeTrackColor: const Color(0xFF1258C7),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: Color(0xFFF1F5F9),
+                ),
+
+                // Baris 2: Batas Hampir Penuh (Dropdown Pill)
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFFFF4E5),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.warning_amber_rounded,
+                          color: Color(0xFFD97706),
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: 12),
                       Expanded(
                         child: Text(
                           'Batas Hampir Penuh',
-                          style: TextStyle(
-                            color: AppTheme.darkBlue,
+                          style: GoogleFonts.plusJakartaSans(
+                            color: const Color(0xFF0C223E),
                             fontWeight: FontWeight.w600,
-                            fontSize: 14,
+                            fontSize: 13.5,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Container(
+                        height: 34,
+                        padding: const EdgeInsets.symmetric(horizontal: 10),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(999),
+                          border: Border.all(
+                            color: const Color(0xFFDCE6F5),
+                          ),
+                        ),
+                        child: DropdownButtonHideUnderline(
+                          child: DropdownButton<String>(
+                            value: _fullParkingLimit,
+                            icon: const Icon(
+                              Icons.keyboard_arrow_down_rounded,
+                              size: 18,
+                              color: Color(0xFF475569),
+                            ),
+                            isDense: true,
+                            borderRadius: BorderRadius.circular(14),
+                            style: GoogleFonts.plusJakartaSans(
+                              color: const Color(0xFF0C223E),
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            items: const [
+                              DropdownMenuItem(
+                                value: '5 slot',
+                                child: Text('Tersisa 5 slot'),
+                              ),
+                              DropdownMenuItem(
+                                value: '10%',
+                                child: Text('Keterisian 90%'),
+                              ),
+                              DropdownMenuItem(
+                                value: '5%',
+                                child: Text('Keterisian 95%'),
+                              ),
+                            ],
+                            onChanged: _notificationsEnabled
+                                ? (value) {
+                                    if (value != null) {
+                                      setState(() {
+                                        _fullParkingLimit = value;
+                                      });
+                                      _saveSetting('fullParkingLimit', value);
+                                    }
+                                  }
+                                : null,
                           ),
                         ),
                       ),
                     ],
                   ),
+                ),
 
-                  const SizedBox(height: 8),
+                const Divider(
+                  height: 1,
+                  thickness: 1,
+                  indent: 14,
+                  endIndent: 14,
+                  color: Color(0xFFF1F5F9),
+                ),
 
-                  const Text(
-                    'Tampilkan peringatan ketika slot tersedia '
-                    'tinggal sedikit.',
-                    style: TextStyle(
-                      color: AppTheme.muted,
-                      fontSize: 12,
-                      height: 1.5,
-                    ),
+                // Baris 3: Reset Otomatis
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 12,
                   ),
-
-                  const SizedBox(height: 14),
-
-                  DropdownButtonFormField<String>(
-                    initialValue: _fullParkingLimit,
-                    decoration: const InputDecoration(
-                      labelText: 'Ambang batas',
-                      prefixIcon: Icon(Icons.tune_rounded),
-                    ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: '5 slot',
-                        child: Text('Tersisa 5 slot'),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEAF2FF),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: const Icon(
+                          Icons.history_rounded,
+                          color: Color(0xFF1258C7),
+                          size: 20,
+                        ),
                       ),
-                      DropdownMenuItem(
-                        value: '10%',
-                        child: Text('Keterisian 90%'),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Reset Otomatis',
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF0C223E),
+                                fontWeight: FontWeight.w600,
+                                fontSize: 13.5,
+                              ),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Setiap hari pukul 00:00',
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF64748B),
+                                fontSize: 11.5,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                      DropdownMenuItem(
-                        value: '5%',
-                        child: Text('Keterisian 95%'),
+                      const SizedBox(width: 8),
+                      Switch(
+                        value: _autoResetEnabled,
+                        onChanged: (value) {
+                          setState(() {
+                            _autoResetEnabled = value;
+                          });
+                          _saveSetting('autoResetEnabled', value);
+                        },
+                        activeThumbColor: Colors.white,
+                        activeTrackColor: const Color(0xFF1258C7),
                       ),
                     ],
-                    onChanged: _notificationsEnabled
-                        ? (value) {
-                            if (value != null) {
-                              setState(() {
-                                _fullParkingLimit = value;
-                              });
-
-                              _saveSetting('fullParkingLimit', value);
-                            }
-                          }
-                        : null,
-                  ),
-                ],
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 26),
-
-          // =====================================
-          // KELOLA KAPASITAS PARKIR
-          // =====================================
-
-          const AdminCapacitySettings(),
-
-          const SizedBox(height: 26),
-
-          // =====================================
-          // KELOLA QR CODE
-          // =====================================
-          _sectionTitle('Kelola QR Code'),
-          const SizedBox(height: 8),
-
-          const Text(
-            'Kelola QR untuk kendaraan masuk dan keluar '
-            'di area parkir ICT dan PU.',
-            style: TextStyle(color: AppTheme.muted, fontSize: 12, height: 1.5),
-          ),
-
-          const SizedBox(height: 14),
-
-          ..._qrCodes.map(_buildQrCodeCard),
-
-          const SizedBox(height: 12),
-
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppTheme.softBlue,
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline, color: AppTheme.primaryBlue),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'QR Code bersifat statis. Unduh dan cetak '
-                    'QR sesuai lokasi, kemudian tempelkan di '
-                    'area parkir ICT atau PU.',
-                    style: TextStyle(
-                      color: AppTheme.darkBlue,
-                      fontSize: 12,
-                      height: 1.5,
-                    ),
                   ),
                 ),
               ],
             ),
           ),
 
-          const SizedBox(height: 26),
+          const SizedBox(height: 22),
 
-          // =====================================
-          // RESET HARIAN
-          // =====================================
-          _sectionTitle('Reset Harian'),
-          const SizedBox(height: 12),
-
-          Card(
-            child: Column(
-              children: [
-                SwitchListTile(
-                  value: _autoResetEnabled,
-                  onChanged: (value) {
-                    setState(() {
-                      _autoResetEnabled = value;
-                    });
-
-                    _saveSetting('autoResetEnabled', value);
-                  },
-                  secondary: const Icon(
-                    Icons.schedule_rounded,
-                    color: AppTheme.primaryBlue,
-                    size: 27,
-                  ),
-                  title: const Text(
-                    'Reset Otomatis',
-                    style: TextStyle(
-                      color: AppTheme.darkBlue,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  subtitle: const Text(
-                    'Tutup transaksi parkir yang tertinggal.',
-                    style: TextStyle(color: AppTheme.muted, fontSize: 12),
-                  ),
-                  activeThumbColor: AppTheme.primaryBlue,
-                ),
-
-                const Divider(height: 1, indent: 16, endIndent: 16),
-
-                const ListTile(
-                  leading: Icon(
-                    Icons.access_time_rounded,
-                    color: AppTheme.primaryBlue,
-                  ),
-                  title: Text(
-                    'Waktu Reset',
-                    style: TextStyle(
-                      color: AppTheme.darkBlue,
-                      fontWeight: FontWeight.w600,
-                      fontSize: 14,
-                    ),
-                  ),
-                  subtitle: Text(
-                    'Setiap hari pukul 00.00',
-                    style: TextStyle(color: AppTheme.muted, fontSize: 12),
-                  ),
-                  trailing: Text(
-                    '00.00',
-                    style: TextStyle(
-                      color: AppTheme.primaryBlue,
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 12),
-
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const Color(0xFFFFF4E5),
-              borderRadius: BorderRadius.circular(14),
-            ),
-            child: const Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.info_outline, color: Color(0xFFB66A00)),
-                SizedBox(width: 10),
-                Expanded(
-                  child: Text(
-                    'Reset otomatis harus dijalankan oleh proses '
-                    'terjadwal di server. Kendaraan yang mungkin '
-                    'tertinggal perlu diperiksa agar status slot '
-                    'tetap sesuai kondisi parkir sebenarnya.',
-                    style: TextStyle(
-                      color: Color(0xFF805000),
-                      fontSize: 12,
-                      height: 1.6,
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-
-          const SizedBox(height: 26),
-
-          // =====================================
-          // TENTANG APLIKASI
-          // =====================================
-          _sectionTitle('Tentang Aplikasi'),
-          const SizedBox(height: 12),
-
-          Card(
-            child: ListTile(
-              leading: Image.asset(
-                'assets/images/parkspot_logo.png',
-                width: 44,
-                height: 44,
-                fit: BoxFit.contain,
-              ),
-              title: const Text(
-                'ParkSpot',
-                style: TextStyle(
-                  color: AppTheme.darkBlue,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              subtitle: const Text(
-                'Smart Parking for Campus',
-                style: TextStyle(color: AppTheme.muted, fontSize: 12),
-              ),
-              trailing: const Text(
-                'v1.0.0',
-                style: TextStyle(color: AppTheme.muted, fontSize: 11),
-              ),
-            ),
-          ),
-
-          const SizedBox(height: 20),
-
+          // ── 5. TOMBOL KELUAR AKUN ───────────────────────────────
           SizedBox(
             width: double.infinity,
             height: 48,
@@ -645,12 +630,12 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                 size: 18,
                 color: Color(0xFFDC2626),
               ),
-              label: const Text(
+              label: Text(
                 'Keluar Akun',
-                style: TextStyle(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 14,
                   fontWeight: FontWeight.w700,
-                  color: Color(0xFFDC2626),
+                  color: const Color(0xFFDC2626),
                 ),
               ),
               style: OutlinedButton.styleFrom(
@@ -665,86 +650,101 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
               ),
             ),
           ),
-
-          const SizedBox(height: 20),
-
-          Center(
-            child: Text(
-              'ParkSpot © 2026',
-              style: Theme.of(
-                context,
-              ).textTheme.bodySmall?.copyWith(color: AppTheme.muted),
-            ),
-          ),
         ],
       ),
     );
   }
 
   // ==========================================
-  // KARTU QR CODE
+  // KARTU QR CODE RINGKAS (GRID 2x2)
   // ==========================================
 
-  Widget _buildQrCodeCard(_QrCodeItem qr) {
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(14),
-        child: Row(
-          children: [
-            SizedBox.square(
-              dimension: 82,
+  Widget _buildQrGridCard(_QrCodeItem qr) {
+    return Container(
+      padding: const EdgeInsets.all(10),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: const Color(0xFFE8EEF8)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0C223E).withValues(alpha: 0.03),
+            blurRadius: 8,
+            offset: const Offset(0, 3),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: SizedBox.square(
+              dimension: 40,
               child: QrImageView(
                 data: qr.data,
                 version: QrVersions.auto,
-                size: 82,
+                size: 40,
+                padding: EdgeInsets.zero,
                 backgroundColor: Colors.white,
               ),
             ),
-
-            const SizedBox(width: 14),
-
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    qr.title,
-                    style: const TextStyle(
-                      color: AppTheme.darkBlue,
-                      fontWeight: FontWeight.w700,
-                      fontSize: 15,
-                    ),
+          ),
+          const SizedBox(width: 9),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  qr.title,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: const Color(0xFF0C223E),
+                    fontWeight: FontWeight.w700,
+                    fontSize: 12.5,
                   ),
-                  const SizedBox(height: 4),
-                  Text(
-                    qr.location,
-                    style: const TextStyle(
-                      color: AppTheme.muted,
-                      fontSize: 12,
-                    ),
-                  ),
-                  const SizedBox(height: 8),
-                  Wrap(
-                    spacing: 4,
-                    children: [
-                      TextButton.icon(
-                        onPressed: () => _showQrPreview(qr),
-                        icon: const Icon(Icons.visibility_outlined, size: 16),
-                        label: const Text('Lihat'),
+                ),
+                const SizedBox(height: 3),
+                Wrap(
+                  crossAxisAlignment: WrapCrossAlignment.center,
+                  spacing: 4,
+                  children: [
+                    GestureDetector(
+                      onTap: () => _showQrPreview(qr),
+                      child: Text(
+                        'Lihat',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: const Color(0xFF1258C7),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                      TextButton.icon(
-                        onPressed: () => _downloadQr(qr),
-                        icon: const Icon(Icons.download_rounded, size: 16),
-                        label: const Text('Unduh'),
+                    ),
+                    Text(
+                      '•',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF94A3B8),
+                        fontSize: 11,
                       ),
-                    ],
-                  ),
-                ],
-              ),
+                    ),
+                    GestureDetector(
+                      onTap: () => _downloadQr(qr),
+                      child: Text(
+                        'Unduh',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: const Color(0xFF1258C7),
+                          fontSize: 11,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -768,7 +768,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                 children: [
                   Text(
                     qr.title,
-                    style: const TextStyle(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppTheme.darkBlue,
                       fontSize: 20,
                       fontWeight: FontWeight.w700,
@@ -777,7 +777,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                   const SizedBox(height: 6),
                   Text(
                     qr.location,
-                    style: const TextStyle(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppTheme.muted,
                       fontSize: 12,
                     ),
@@ -796,7 +796,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                   SelectableText(
                     qr.data,
                     textAlign: TextAlign.center,
-                    style: const TextStyle(
+                    style: GoogleFonts.plusJakartaSans(
                       color: AppTheme.muted,
                       fontSize: 11,
                     ),
@@ -889,9 +889,9 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
   Widget _sectionTitle(String title) {
     return Text(
       title,
-      style: const TextStyle(
-        color: AppTheme.darkBlue,
-        fontSize: 18,
+      style: GoogleFonts.plusJakartaSans(
+        color: const Color(0xFF0C223E),
+        fontSize: 16,
         fontWeight: FontWeight.w700,
       ),
     );
