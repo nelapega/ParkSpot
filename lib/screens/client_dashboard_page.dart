@@ -831,7 +831,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: const Icon(
-                        Icons.directions_car_rounded,
+                        Icons.two_wheeler_rounded,
                         color: Color(0xFF1258C7),
                         size: 22,
                       ),
