@@ -31,7 +31,6 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         index: _selectedIndex,
         children: [
           _buildDashboard(),
-          const SafeArea(bottom: false, child: AdminMonitoringPage()),
           const SafeArea(bottom: false, child: AdminHistoryPage()),
           const SafeArea(bottom: false, child: AdminVehiclesPage()),
           const SafeArea(bottom: false, child: AdminSettingsPage()),
@@ -57,29 +56,23 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 _buildNavTab(
                   index: 0,
                   label: 'Dashboard',
-                  icon: Icons.dashboard_outlined,
-                  activeIcon: Icons.dashboard_rounded,
+                  icon: Icons.grid_view_rounded,
+                  activeIcon: Icons.grid_view_rounded,
                 ),
                 _buildNavTab(
                   index: 1,
-                  label: 'Monitoring',
-                  icon: Icons.monitor_heart_outlined,
-                  activeIcon: Icons.monitor_heart_rounded,
+                  label: 'Riwayat',
+                  icon: Icons.history_rounded,
+                  activeIcon: Icons.history_rounded,
                 ),
                 _buildNavTab(
                   index: 2,
-                  label: 'Riwayat',
-                  icon: Icons.access_time_rounded,
-                  activeIcon: Icons.access_time_filled_rounded,
-                ),
-                _buildNavTab(
-                  index: 3,
                   label: 'Kendaraan',
                   icon: Icons.two_wheeler_rounded,
                   activeIcon: Icons.two_wheeler_rounded,
                 ),
                 _buildNavTab(
-                  index: 4,
+                  index: 3,
                   label: 'Pengaturan',
                   icon: Icons.settings_outlined,
                   activeIcon: Icons.settings_rounded,
@@ -497,19 +490,19 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                         _QuickActionPill(
                           icon: Icons.badge_outlined,
                           label: 'Cek STNK',
-                          onTap: () => setState(() => _selectedIndex = 3),
+                          onTap: () => setState(() => _selectedIndex = 2),
                         ),
                         const SizedBox(width: 8),
                         _QuickActionPill(
                           icon: Icons.qr_code_2_rounded,
                           label: 'Kelola QR',
-                          onTap: () => setState(() => _selectedIndex = 4),
+                          onTap: () => setState(() => _selectedIndex = 3),
                         ),
                         const SizedBox(width: 8),
                         _QuickActionPill(
                           icon: Icons.tune_rounded,
                           label: 'Atur Kapasitas',
-                          onTap: () => setState(() => _selectedIndex = 4),
+                          onTap: () => setState(() => _selectedIndex = 3),
                         ),
                       ],
                     ),
@@ -518,33 +511,87 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   const SizedBox(height: 24),
 
                   // ── 3. KONDISI PARKIR (2 KOLOM BERDAMPINGAN) ──
-                  Text(
-                    'Kondisi Parkir',
-                    style: GoogleFonts.plusJakartaSans(
-                      color: const Color(0xFF0C223E),
-                      fontSize: 17,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Text(
+                        'Kondisi Parkir',
+                        style: GoogleFonts.plusJakartaSans(
+                          color: const Color(0xFF0C223E),
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const Spacer(),
+                      GestureDetector(
+                        onTap: () => Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => const AdminMonitoringPage(
+                              initialLocation: 'ICT',
+                            ),
+                          ),
+                        ),
+                        child: Row(
+                          children: [
+                            Text(
+                              'Lihat Detail',
+                              style: GoogleFonts.plusJakartaSans(
+                                color: const Color(0xFF1258C7),
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            const SizedBox(width: 2),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              size: 18,
+                              color: Color(0xFF1258C7),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ),
                   const SizedBox(height: 12),
 
                   Row(
                     children: [
                       Expanded(
-                        child: _CompactParkingLocationCard(
-                          name: 'Parkiran ICT',
-                          capacity: ictCapacity,
-                          occupied: ictOccupied,
-                          exists: ictExists,
+                        child: GestureDetector(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdminMonitoringPage(
+                                initialLocation: 'ICT',
+                              ),
+                            ),
+                          ),
+                          child: _CompactParkingLocationCard(
+                            name: 'Parkiran ICT',
+                            capacity: ictCapacity,
+                            occupied: ictOccupied,
+                            exists: ictExists,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
-                        child: _CompactParkingLocationCard(
-                          name: 'Parkiran PU',
-                          capacity: puCapacity,
-                          occupied: puOccupied,
-                          exists: puExists,
+                        child: GestureDetector(
+                          onTap: () => Navigator.push(
+                            context,
+                            MaterialPageRoute(
+                              builder: (_) => const AdminMonitoringPage(
+                                initialLocation: 'PU',
+                              ),
+                            ),
+                          ),
+                          child: _CompactParkingLocationCard(
+                            name: 'Parkiran PU',
+                            capacity: puCapacity,
+                            occupied: puOccupied,
+                            exists: puExists,
+                          ),
                         ),
                       ),
                     ],
@@ -755,9 +802,14 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               onPressed: () {
-                setState(() {
-                  _selectedIndex = 1;
-                });
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => const AdminMonitoringPage(
+                      initialLocation: 'ICT',
+                    ),
+                  ),
+                );
               },
               icon: const Icon(Icons.visibility_outlined, size: 17),
               label: const Text('Lihat Monitoring'),
@@ -1043,12 +1095,22 @@ class _CompactParkingLocationCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 4),
-          Text(
-            'Terisi: $occupied slot',
-            style: GoogleFonts.plusJakartaSans(
-              fontSize: 11.5,
-              color: const Color(0xFF64748B),
-            ),
+          Row(
+            children: [
+              Text(
+                'Terisi: $occupied slot',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11.5,
+                  color: const Color(0xFF64748B),
+                ),
+              ),
+              const Spacer(),
+              const Icon(
+                Icons.chevron_right_rounded,
+                size: 16,
+                color: Color(0xFF94A3B8),
+              ),
+            ],
           ),
           const SizedBox(height: 10),
           ClipRRect(

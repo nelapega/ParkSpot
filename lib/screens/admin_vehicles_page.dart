@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 import '../services/stnk_storage_service.dart';
@@ -13,7 +14,6 @@ class AdminVehiclesPage extends StatefulWidget {
 
 class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
   final TextEditingController _searchController = TextEditingController();
-
   final StnkStorageService _stnkService = StnkStorageService();
 
   String _searchQuery = '';
@@ -37,6 +37,9 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
         context: context,
         builder: (dialogContext) {
           return Dialog(
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(20),
+            ),
             child: Padding(
               padding: const EdgeInsets.all(16),
               child: Column(
@@ -44,10 +47,10 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                 children: [
                   Row(
                     children: [
-                      const Expanded(
+                      Expanded(
                         child: Text(
                           'Foto STNK Pengguna',
-                          style: TextStyle(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 17,
                             fontWeight: FontWeight.w700,
                             color: AppTheme.darkBlue,
@@ -70,7 +73,6 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                         fit: BoxFit.contain,
                         loadingBuilder: (context, child, progress) {
                           if (progress == null) return child;
-
                           return const Center(
                             child: CircularProgressIndicator(),
                           );
@@ -98,9 +100,12 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text(
+                  Text(
                     'Dokumen kendaraan bersifat privat.',
-                    style: TextStyle(fontSize: 11, color: AppTheme.muted),
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 11,
+                      color: AppTheme.muted,
+                    ),
                   ),
                 ],
               ),
@@ -126,26 +131,23 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
   Widget build(BuildContext context) {
     return Column(
       children: [
-        // Header dan pencarian.
+        // ── Header & Pencarian ──────────────────────────
         Padding(
           padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
-                'Data Kendaraan Pengguna',
-                style: TextStyle(
-                  fontSize: 21,
+              Text(
+                'Data Kendaraan',
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 22,
                   fontWeight: FontWeight.w700,
                   color: AppTheme.darkBlue,
                 ),
               ),
-              const SizedBox(height: 6),
-              const Text(
-                'Kelola informasi kendaraan dan dokumen STNK.',
-                style: TextStyle(fontSize: 13, color: AppTheme.muted),
-              ),
-              const SizedBox(height: 18),
+              const SizedBox(height: 16),
+
+              // Search field
               TextField(
                 controller: _searchController,
                 onChanged: (value) {
@@ -153,9 +155,17 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                     _searchQuery = value.trim().toLowerCase();
                   });
                 },
+                style: GoogleFonts.plusJakartaSans(fontSize: 14),
                 decoration: InputDecoration(
-                  hintText: 'Cari nama atau nomor plat...',
-                  prefixIcon: const Icon(Icons.search_rounded),
+                  hintText: 'Cari nama, email, atau nomor plat...',
+                  hintStyle: GoogleFonts.plusJakartaSans(
+                    fontSize: 14,
+                    color: AppTheme.muted,
+                  ),
+                  prefixIcon: const Icon(
+                    Icons.search_rounded,
+                    color: AppTheme.muted,
+                  ),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
                           onPressed: () {
@@ -164,11 +174,15 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                               _searchQuery = '';
                             });
                           },
-                          icon: const Icon(Icons.close),
+                          icon: const Icon(Icons.close_rounded, size: 18),
                         )
                       : null,
                   filled: true,
                   fillColor: Colors.white,
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 14,
+                  ),
                   border: OutlineInputBorder(
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide(color: AppTheme.border),
@@ -177,19 +191,31 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                     borderRadius: BorderRadius.circular(14),
                     borderSide: BorderSide(color: AppTheme.border),
                   ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: const BorderSide(
+                      color: AppTheme.primaryBlue,
+                      width: 1.5,
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
         ),
 
-        // Daftar pengguna dari Firestore.
+        // ── Daftar Pengguna (Firestore stream) ──────────
         Expanded(
           child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-            stream: FirebaseFirestore.instance.collection('users').snapshots(),
+            stream:
+                FirebaseFirestore.instance.collection('users').snapshots(),
             builder: (context, snapshot) {
               if (snapshot.connectionState == ConnectionState.waiting) {
-                return const Center(child: CircularProgressIndicator());
+                return const Center(
+                  child: CircularProgressIndicator(
+                    color: AppTheme.primaryBlue,
+                  ),
+                );
               }
 
               if (snapshot.hasError) {
@@ -205,15 +231,18 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                           size: 42,
                         ),
                         const SizedBox(height: 10),
-                        const Text(
+                        Text(
                           'Gagal memuat data pengguna.',
-                          style: TextStyle(fontWeight: FontWeight.w700),
+                          style: GoogleFonts.plusJakartaSans(
+                            fontWeight: FontWeight.w700,
+                            color: AppTheme.darkBlue,
+                          ),
                         ),
                         const SizedBox(height: 8),
                         Text(
                           snapshot.error.toString(),
                           textAlign: TextAlign.center,
-                          style: const TextStyle(
+                          style: GoogleFonts.plusJakartaSans(
                             fontSize: 11,
                             color: AppTheme.muted,
                           ),
@@ -226,49 +255,51 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
 
               final documents = snapshot.data?.docs.toList() ?? [];
 
-              // Mengurutkan berdasarkan nama.
+              // Urutkan berdasarkan nama
               documents.sort((a, b) {
                 final nameA = (a.data()['name'] ?? '').toString();
                 final nameB = (b.data()['name'] ?? '').toString();
-
                 return nameA.compareTo(nameB);
               });
 
-              // Filter pencarian.
+              // Filter pencarian
               final filteredDocuments = documents.where((document) {
                 final data = document.data();
-
-                final name = (data['name'] ?? '').toString().toLowerCase();
-                final plate = (data['vehiclePlate'] ?? '')
-                    .toString()
-                    .toLowerCase();
-                final email = (data['email'] ?? '').toString().toLowerCase();
-
+                final name =
+                    (data['name'] ?? '').toString().toLowerCase();
+                final plate =
+                    (data['vehiclePlate'] ?? '').toString().toLowerCase();
+                final email =
+                    (data['email'] ?? '').toString().toLowerCase();
                 return name.contains(_searchQuery) ||
                     plate.contains(_searchQuery) ||
                     email.contains(_searchQuery);
               }).toList();
 
               if (documents.isEmpty) {
-                return const Center(
+                return Center(
                   child: Text(
                     'Belum ada data kendaraan pengguna.',
-                    style: TextStyle(color: AppTheme.muted),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppTheme.muted,
+                    ),
                   ),
                 );
               }
 
               if (filteredDocuments.isEmpty) {
-                return const Center(
+                return Center(
                   child: Text(
                     'Pengguna tidak ditemukan.',
-                    style: TextStyle(color: AppTheme.muted),
+                    style: GoogleFonts.plusJakartaSans(
+                      color: AppTheme.muted,
+                    ),
                   ),
                 );
               }
 
               return ListView.builder(
-                padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                 itemCount: filteredDocuments.length,
                 itemBuilder: (context, index) {
                   final document = filteredDocuments[index];
@@ -278,101 +309,15 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
                   final email = data['email']?.toString() ?? '-';
                   final category = data['category']?.toString() ?? '-';
                   final plate = data['vehiclePlate']?.toString() ?? '-';
-
                   final stnkPath = data['stnkPhotoPath']?.toString();
 
-                  return Card(
-                    margin: const EdgeInsets.only(bottom: 14),
-                    child: Padding(
-                      padding: const EdgeInsets.all(15),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Container(
-                                width: 46,
-                                height: 46,
-                                decoration: BoxDecoration(
-                                  color: AppTheme.softBlue,
-                                  borderRadius: BorderRadius.circular(13),
-                                ),
-                                child: const Icon(
-                                  Icons.person_outline,
-                                  color: AppTheme.primaryBlue,
-                                  size: 26,
-                                ),
-                              ),
-                              const SizedBox(width: 12),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(
-                                      name,
-                                      style: const TextStyle(
-                                        fontSize: 15,
-                                        fontWeight: FontWeight.w700,
-                                        color: AppTheme.darkBlue,
-                                      ),
-                                    ),
-                                    const SizedBox(height: 4),
-                                    Text(
-                                      category,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppTheme.muted,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ],
-                          ),
-
-                          const Divider(height: 25),
-
-                          _detailRow(Icons.email_outlined, 'Email', email),
-
-                          const SizedBox(height: 12),
-
-                          _detailRow(
-                            Icons.directions_car_outlined,
-                            'Nomor Plat',
-                            plate,
-                          ),
-
-                          const SizedBox(height: 16),
-
-                          if (stnkPath != null && stnkPath.isNotEmpty)
-                            SizedBox(
-                              width: double.infinity,
-                              child: OutlinedButton.icon(
-                                onPressed: () => _showStnk(stnkPath),
-                                icon: const Icon(Icons.visibility_outlined),
-                                label: const Text('Lihat STNK'),
-                              ),
-                            )
-                          else
-                            Container(
-                              width: double.infinity,
-                              padding: const EdgeInsets.all(12),
-                              decoration: BoxDecoration(
-                                color: const Color(0xFFFFF4E5),
-                                borderRadius: BorderRadius.circular(10),
-                              ),
-                              child: const Text(
-                                'Foto STNK belum diunggah.',
-                                textAlign: TextAlign.center,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Color(0xFF805000),
-                                ),
-                              ),
-                            ),
-                        ],
-                      ),
-                    ),
+                  return _VehicleCard(
+                    name: name,
+                    email: email,
+                    category: category,
+                    plate: plate,
+                    stnkPath: stnkPath,
+                    onShowStnk: _showStnk,
                   );
                 },
               );
@@ -382,11 +327,218 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
       ],
     );
   }
+}
 
-  Widget _detailRow(IconData icon, String label, String value) {
+// ── Kartu Kendaraan Pengguna ───────────────────────────────────────────────────
+
+class _VehicleCard extends StatelessWidget {
+  final String name;
+  final String email;
+  final String category;
+  final String plate;
+  final String? stnkPath;
+  final Future<void> Function(String) onShowStnk;
+
+  const _VehicleCard({
+    required this.name,
+    required this.email,
+    required this.category,
+    required this.plate,
+    required this.stnkPath,
+    required this.onShowStnk,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppTheme.border),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.04),
+            blurRadius: 8,
+            offset: const Offset(0, 2),
+          ),
+        ],
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            // ── Baris Nama & Kategori ──────────────────
+            Row(
+              children: [
+                // Avatar ikon pengguna
+                Container(
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(
+                    color: AppTheme.softBlue,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: const Icon(
+                    Icons.person_outline_rounded,
+                    color: AppTheme.primaryBlue,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        name,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 15,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.darkBlue,
+                        ),
+                      ),
+                      const SizedBox(height: 3),
+                      // Badge kategori
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: AppTheme.softBlue,
+                          borderRadius: BorderRadius.circular(20),
+                        ),
+                        child: Text(
+                          category,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 11,
+                            fontWeight: FontWeight.w600,
+                            color: AppTheme.primaryBlue,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+
+            const SizedBox(height: 14),
+            Divider(height: 1, color: AppTheme.border),
+            const SizedBox(height: 14),
+
+            // ── Detail Baris ──────────────────────────
+            _DetailRow(
+              icon: Icons.email_outlined,
+              label: 'Email',
+              value: email,
+              iconColor: AppTheme.primaryBlue,
+            ),
+            const SizedBox(height: 10),
+            _DetailRow(
+              icon: Icons.two_wheeler_rounded,
+              label: 'Nomor Plat Kendaraan',
+              value: plate,
+              iconColor: AppTheme.primaryBlue,
+            ),
+
+            const SizedBox(height: 16),
+
+            // ── Tombol STNK ──────────────────────────
+            if (stnkPath != null && stnkPath!.isNotEmpty)
+              SizedBox(
+                width: double.infinity,
+                height: 42,
+                child: OutlinedButton.icon(
+                  onPressed: () => onShowStnk(stnkPath!),
+                  icon: const Icon(
+                    Icons.visibility_outlined,
+                    size: 18,
+                  ),
+                  label: Text(
+                    'Lihat Foto STNK',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: AppTheme.primaryBlue,
+                    side: BorderSide(color: AppTheme.primaryBlue, width: 1.2),
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                  ),
+                ),
+              )
+            else
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: const Color(0xFFFFF4E5),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(
+                      Icons.warning_amber_rounded,
+                      size: 16,
+                      color: Color(0xFFB66A00),
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      'Foto STNK belum diunggah.',
+                      style: GoogleFonts.plusJakartaSans(
+                        fontSize: 12,
+                        color: const Color(0xFF805000),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Baris Detail ──────────────────────────────────────────────────────────────
+
+class _DetailRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final Color iconColor;
+
+  const _DetailRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.iconColor = AppTheme.primaryBlue,
+  });
+
+  @override
+  Widget build(BuildContext context) {
     return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 18, color: AppTheme.primaryBlue),
+        Container(
+          width: 34,
+          height: 34,
+          decoration: BoxDecoration(
+            color: AppTheme.softBlue,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Icon(icon, size: 18, color: iconColor),
+        ),
         const SizedBox(width: 10),
         Expanded(
           child: Column(
@@ -394,12 +546,15 @@ class _AdminVehiclesPageState extends State<AdminVehiclesPage> {
             children: [
               Text(
                 label,
-                style: const TextStyle(fontSize: 11, color: AppTheme.muted),
+                style: GoogleFonts.plusJakartaSans(
+                  fontSize: 11,
+                  color: AppTheme.muted,
+                ),
               ),
-              const SizedBox(height: 3),
+              const SizedBox(height: 2),
               Text(
                 value,
-                style: const TextStyle(
+                style: GoogleFonts.plusJakartaSans(
                   fontSize: 13,
                   fontWeight: FontWeight.w600,
                   color: AppTheme.darkBlue,

@@ -1,316 +1,262 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../theme/app_theme.dart';
 
-class AdminMonitoringPage extends StatelessWidget {
-  const AdminMonitoringPage({super.key});
+// =====================================================
+// SUB-HALAMAN MONITORING PARKIR (dengan back button)
+// =====================================================
+
+class AdminMonitoringPage extends StatefulWidget {
+  /// Lokasi awal yang aktif saat halaman dibuka: 'ICT' atau 'PU'.
+  final String initialLocation;
+
+  const AdminMonitoringPage({super.key, this.initialLocation = 'ICT'});
+
+  @override
+  State<AdminMonitoringPage> createState() => _AdminMonitoringPageState();
+}
+
+class _AdminMonitoringPageState extends State<AdminMonitoringPage> {
+  late int _selectedTab;
+
+  @override
+  void initState() {
+    super.initState();
+    _selectedTab = widget.initialLocation.toUpperCase() == 'PU' ? 1 : 0;
+  }
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('parking_locations')
-          .snapshots(),
-      builder: (context, snapshot) {
-        if (snapshot.connectionState == ConnectionState.waiting) {
-          return const Center(
-            child: CircularProgressIndicator(color: AppTheme.primaryBlue),
-          );
-        }
+    return Scaffold(
+      backgroundColor: const Color(0xFFF7FAFD),
+      body: SafeArea(
+        child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+          stream: FirebaseFirestore.instance
+              .collection('parking_locations')
+              .snapshots(),
+          builder: (context, snapshot) {
+            if (snapshot.connectionState == ConnectionState.waiting) {
+              return const Center(
+                child: CircularProgressIndicator(color: AppTheme.primaryBlue),
+              );
+            }
 
-        if (snapshot.hasError) {
-          return Center(
-            child: Padding(
-              padding: const EdgeInsets.all(24),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Icon(Icons.error_outline, color: Colors.red, size: 45),
-                  const SizedBox(height: 12),
-                  const Text(
-                    'Gagal memuat data parkiran.',
-                    style: TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Periksa koneksi internet dan aturan akses Firebase.',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: AppTheme.muted, fontSize: 12),
-                  ),
-                  const SizedBox(height: 12),
-                  ElevatedButton(
-                    onPressed: () {
-                      // StreamBuilder akan mencoba membaca ulang
-                      // ketika widget dibangun kembali.
-                    },
-                    child: const Text('Coba lagi'),
-                  ),
-                ],
-              ),
-            ),
-          );
-        }
-
-        final documents = {
-          for (final document in snapshot.data!.docs)
-            document.id: document.data(),
-        };
-
-        final ictData = _readParkingData(
-          documents['ICT'],
-          location: 'Parkiran ICT',
-        );
-
-        final puData = _readParkingData(
-          documents['PU'],
-          location: 'Parkiran PU',
-        );
-
-        final hasCompleteData =
-            ictData != null &&
-            puData != null &&
-            ictData.capacity > 0 &&
-            puData.capacity > 0;
-
-        final totalCapacity = hasCompleteData
-            ? ictData.capacity + puData.capacity
-            : 0;
-
-        final totalOccupied = hasCompleteData
-            ? ictData.occupied + puData.occupied
-            : 0;
-
-        final totalAvailable = totalCapacity - totalOccupied;
-
-        return SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // JUDUL HALAMAN
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Monitoring Parkir',
-                          style: Theme.of(context).textTheme.headlineSmall
-                              ?.copyWith(
-                                color: AppTheme.darkBlue,
-                                fontWeight: FontWeight.w700,
-                              ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          'Pantau kondisi slot parkir ICT dan PU.',
-                          style: Theme.of(context).textTheme.bodyMedium
-                              ?.copyWith(color: AppTheme.muted),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
-                    ),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFFE5F7ED),
-                      borderRadius: BorderRadius.circular(20),
-                    ),
-                    child: const Row(
-                      children: [
-                        Icon(Icons.circle, color: Colors.green, size: 8),
-                        SizedBox(width: 5),
-                        Text(
-                          'LIVE',
-                          style: TextStyle(
-                            color: Color(0xFF16834A),
-                            fontSize: 10,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 24),
-
-              // RINGKASAN TOTAL
-              _buildTotalSummary(
-                hasCompleteData: hasCompleteData,
-                totalCapacity: totalCapacity,
-                totalOccupied: totalOccupied,
-                totalAvailable: totalAvailable,
-              ),
-
-              const SizedBox(height: 26),
-
-              // DETAIL ICT
-              _sectionTitle('Parkiran ICT'),
-              const SizedBox(height: 12),
-              _ParkingDetailCard(
-                data: ictData,
-                fallbackLocation: 'Parkiran ICT',
-              ),
-
-              const SizedBox(height: 22),
-
-              // DETAIL PU
-              _sectionTitle('Parkiran PU'),
-              const SizedBox(height: 12),
-              _ParkingDetailCard(data: puData, fallbackLocation: 'Parkiran PU'),
-
-              const SizedBox(height: 22),
-
-              // KETERANGAN STATUS SLOT
-              Card(
+            if (snapshot.hasError) {
+              return Center(
                 child: Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(24),
                   child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      _sectionTitle('Keterangan Status Slot'),
-                      const SizedBox(height: 16),
-                      const _LegendItem(
-                        color: AppTheme.slotAvailable,
-                        label: 'Tersedia',
-                        description: 'Slot parkir masih kosong',
+                      const Icon(
+                        Icons.error_outline,
+                        color: Colors.red,
+                        size: 45,
                       ),
                       const SizedBox(height: 12),
-                      const _LegendItem(
-                        color: AppTheme.slotOccupied,
-                        label: 'Terisi',
-                        description: 'Slot parkir sedang digunakan',
+                      Text(
+                        'Gagal memuat data parkiran.',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontWeight: FontWeight.w600,
+                          color: AppTheme.darkBlue,
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Periksa koneksi internet dan aturan akses Firebase.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          color: AppTheme.muted,
+                          fontSize: 12,
+                        ),
                       ),
                       const SizedBox(height: 12),
-                      const _LegendItem(
-                        color: AppTheme.warning,
-                        label: 'Hampir penuh',
-                        description: 'Kapasitas terisi minimal 90%',
+                      ElevatedButton(
+                        onPressed: () => setState(() {}),
+                        child: const Text('Coba lagi'),
                       ),
                     ],
                   ),
                 ),
-              ),
+              );
+            }
 
-              const SizedBox(height: 16),
+            final documents = {
+              for (final document in snapshot.data!.docs)
+                document.id: document.data(),
+            };
 
-              // INFORMASI
-              Container(
-                padding: const EdgeInsets.all(14),
-                decoration: BoxDecoration(
-                  color: AppTheme.softBlue,
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: const Row(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(Icons.info_outline, color: AppTheme.primaryBlue),
-                    SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        'Data monitoring diperbarui secara otomatis '
-                        'mengikuti perubahan pada database Firebase. '
-                        'Pastikan data ICT dan PU sudah tersedia.',
-                        style: TextStyle(
-                          color: AppTheme.darkBlue,
-                          fontSize: 12,
-                          height: 1.5,
+            final ictData = _readParkingData(
+              documents['ICT'],
+              location: 'Parkiran ICT',
+            );
+            final puData = _readParkingData(
+              documents['PU'],
+              location: 'Parkiran PU',
+            );
+
+            final ictCap = ictData?.capacity ?? 0;
+            final ictOcc = ictData?.occupied ?? 0;
+            final puCap = puData?.capacity ?? 0;
+            final puOcc = puData?.occupied ?? 0;
+
+            final hasAnyData = ictCap > 0 || puCap > 0;
+            final totalCapacity = ictCap + puCap;
+            final totalOccupied = ictOcc + puOcc;
+            final totalAvailable = (totalCapacity - totalOccupied).clamp(
+              0,
+              totalCapacity,
+            );
+
+            final activeData = _selectedTab == 0 ? ictData : puData;
+            final activeLocationName =
+                _selectedTab == 0 ? 'Parkiran ICT' : 'Parkiran PU';
+
+            return SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // ── 1. HEADER DENGAN TOMBOL BACK ──────────────────
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      // Tombol panah kembali
+                      Material(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(12),
+                        child: InkWell(
+                          onTap: () => Navigator.pop(context),
+                          borderRadius: BorderRadius.circular(12),
+                          child: Container(
+                            width: 40,
+                            height: 40,
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(12),
+                              border: Border.all(
+                                color: const Color(0xFFE2E8F0),
+                              ),
+                            ),
+                            child: const Icon(
+                              Icons.arrow_back_rounded,
+                              size: 20,
+                              color: Color(0xFF0C223E),
+                            ),
+                          ),
                         ),
                       ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          'Monitoring Parkir',
+                          style: GoogleFonts.plusJakartaSans(
+                            color: const Color(0xFF0C223E),
+                            fontSize: 20,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+
+                  const SizedBox(height: 6),
+                  Padding(
+                    padding: const EdgeInsets.only(left: 52),
+                    child: Text(
+                      hasAnyData
+                          ? 'Total: $totalCapacity Slot • Tersedia: $totalAvailable'
+                          : 'Data kapasitas belum tersedia',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF64748B),
+                        fontSize: 13,
+                        fontWeight: FontWeight.w500,
+                      ),
                     ),
-                  ],
-                ),
+                  ),
+
+                  const SizedBox(height: 20),
+
+                  // ── 2. SEGMENTED TAB SWITCHER ──────────────────────
+                  Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(color: const Color(0xFFE2E8F0)),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF0C223E).withValues(alpha: 0.03),
+                          blurRadius: 8,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                    child: Row(
+                      children: [
+                        _buildSegmentTab(index: 0, label: 'Parkiran ICT'),
+                        _buildSegmentTab(index: 1, label: 'Parkiran PU'),
+                      ],
+                    ),
+                  ),
+
+                  const SizedBox(height: 18),
+
+                  // ── 3. KARTU MONITORING UTAMA + CIRCULAR GAUGE ─────
+                  _MonitoringMainCard(
+                    data: activeData,
+                    fallbackLocation: activeLocationName,
+                  ),
+                ],
               ),
-
-              const SizedBox(height: 20),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  // RINGKASAN TOTAL PARKIR
-  static Widget _buildTotalSummary({
-    required bool hasCompleteData,
-    required int totalCapacity,
-    required int totalOccupied,
-    required int totalAvailable,
-  }) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(
-        gradient: AppTheme.deepGradient,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: AppTheme.softShadow,
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'Total Kapasitas Parkir',
-            style: TextStyle(color: Colors.white70, fontSize: 13),
-          ),
-          const SizedBox(height: 5),
-          Text(
-            hasCompleteData ? '$totalCapacity Slot' : 'Belum tersedia',
-            style: const TextStyle(
-              color: Colors.white,
-              fontSize: 29,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 18),
-          if (hasCompleteData)
-            Row(
-              children: [
-                Expanded(
-                  child: _TotalInfo(
-                    label: 'Terisi',
-                    value: '$totalOccupied',
-                    icon: Icons.directions_car_rounded,
-                  ),
-                ),
-                Expanded(
-                  child: _TotalInfo(
-                    label: 'Tersedia',
-                    value: '$totalAvailable',
-                    icon: Icons.check_circle_outline,
-                  ),
-                ),
-              ],
-            )
-          else
-            const Text(
-              'Data kapasitas ICT dan PU belum lengkap.',
-              style: TextStyle(color: Colors.white70, fontSize: 12),
-            ),
-        ],
+            );
+          },
+        ),
       ),
     );
   }
 
-  static Widget _sectionTitle(String title) {
-    return Text(
-      title,
-      style: const TextStyle(
-        color: AppTheme.darkBlue,
-        fontSize: 17,
-        fontWeight: FontWeight.w700,
+  Widget _buildSegmentTab({required int index, required String label}) {
+    final bool isSelected = _selectedTab == index;
+
+    return Expanded(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () {
+          if (_selectedTab == index) return;
+          setState(() => _selectedTab = index);
+        },
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 200),
+          curve: Curves.easeOutCubic,
+          padding: const EdgeInsets.symmetric(vertical: 11),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: isSelected ? const Color(0xFF1258C7) : Colors.transparent,
+            borderRadius: BorderRadius.circular(999),
+          ),
+          child: Text(
+            label,
+            style: GoogleFonts.plusJakartaSans(
+              fontSize: 13.5,
+              fontWeight: FontWeight.w600,
+              color: isSelected ? Colors.white : const Color(0xFF0C223E),
+            ),
+          ),
+        ),
       ),
     );
   }
 }
 
+// =====================================
 // MEMBACA DATA PARKIR DARI FIRESTORE
+// =====================================
+
 _ParkingData? _readParkingData(
   Map<String, dynamic>? data, {
   required String location,
@@ -323,7 +269,6 @@ _ParkingData? _readParkingData(
 
   final capacity = _toInt(data['capacity']);
   final rawOccupied = _toInt(data['occupied']);
-
   final occupied = capacity > 0 ? rawOccupied.clamp(0, capacity).toInt() : 0;
 
   return _ParkingData(
@@ -336,11 +281,9 @@ _ParkingData? _readParkingData(
 int _toInt(dynamic value) {
   if (value is int) return value;
   if (value is num) return value.toInt();
-
   return int.tryParse(value?.toString() ?? '') ?? 0;
 }
 
-// MODEL DATA PARKIR
 class _ParkingData {
   final String name;
   final int capacity;
@@ -353,315 +296,249 @@ class _ParkingData {
   });
 }
 
-// RINGKASAN TOTAL
-class _TotalInfo extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
+// =====================================
+// KARTU MONITORING UTAMA
+// =====================================
 
-  const _TotalInfo({
-    required this.label,
-    required this.value,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Row(
-      children: [
-        Icon(icon, color: Colors.white, size: 24),
-        const SizedBox(width: 8),
-        Flexible(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(color: Colors.white70, fontSize: 12),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                value,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontSize: 21,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ],
-          ),
-        ),
-      ],
-    );
-  }
-}
-
-// KARTU DETAIL LOKASI
-class _ParkingDetailCard extends StatelessWidget {
+class _MonitoringMainCard extends StatelessWidget {
   final _ParkingData? data;
   final String fallbackLocation;
 
-  const _ParkingDetailCard({
+  const _MonitoringMainCard({
     required this.data,
     required this.fallbackLocation,
   });
 
   @override
   Widget build(BuildContext context) {
-    if (data == null) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Row(
+    final capacity = data?.capacity ?? 0;
+    final occupied = data?.occupied ?? 0;
+    final available = capacity > 0 ? capacity - occupied : 0;
+    final hasData = data != null && capacity > 0;
+    final ratio = hasData ? (occupied / capacity).clamp(0.0, 1.0) : 0.0;
+    final percentage = (ratio * 100).round();
+
+    final bool isFull = hasData && available <= 0;
+    final bool isAlmostFull = hasData && !isFull && ratio >= 0.90;
+
+    final String statusText;
+    final Color statusTextColor;
+    final Color statusBgColor;
+    final Color gaugeColor;
+
+    if (!hasData) {
+      statusText = 'Belum Ada Data';
+      statusTextColor = const Color(0xFF64748B);
+      statusBgColor = const Color(0xFFF1F5F9);
+      gaugeColor = const Color(0xFF94A3B8);
+    } else if (isFull) {
+      statusText = 'Penuh';
+      statusTextColor = const Color(0xFFDC2626);
+      statusBgColor = const Color(0xFFFEE2E2);
+      gaugeColor = const Color(0xFFDC2626);
+    } else if (isAlmostFull) {
+      statusText = 'Hampir Penuh';
+      statusTextColor = const Color(0xFFD97706);
+      statusBgColor = const Color(0xFFFEF3C7);
+      gaugeColor = const Color(0xFFF59E0B);
+    } else {
+      statusText = 'Kondisi Normal';
+      statusTextColor = const Color(0xFF16A34A);
+      statusBgColor = const Color(0xFFE6F7EF);
+      gaugeColor = const Color(0xFF16A34A);
+    }
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE8EEF8)),
+        boxShadow: [
+          BoxShadow(
+            color: const Color(0xFF0C223E).withValues(alpha: 0.05),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          // ── Baris Atas Kartu ──
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
-                Icons.info_outline,
-                color: AppTheme.primaryBlue,
-                size: 24,
-              ),
-              const SizedBox(width: 12),
               Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      data?.name ?? fallbackLocation,
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF0C223E),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Kapasitas $capacity Slot',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF64748B),
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 11,
+                  vertical: 5,
+                ),
+                decoration: BoxDecoration(
+                  color: statusBgColor,
+                  borderRadius: BorderRadius.circular(999),
+                ),
                 child: Text(
-                  'Data $fallbackLocation belum ditemukan atau '
-                  'belum memiliki field capacity dan occupied.',
-                  style: const TextStyle(
-                    color: AppTheme.muted,
-                    fontSize: 12,
-                    height: 1.5,
+                  statusText,
+                  style: GoogleFonts.plusJakartaSans(
+                    color: statusTextColor,
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w600,
                   ),
                 ),
               ),
             ],
           ),
-        ),
-      );
-    }
 
-    final location = data!.name;
-    final capacity = data!.capacity;
-    final occupied = data!.occupied;
+          const SizedBox(height: 24),
 
-    if (capacity <= 0) {
-      return Card(
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Text(
-            'Kapasitas $location belum valid. Periksa kembali '
-            'nilai capacity di Firestore.',
-            style: const TextStyle(color: AppTheme.muted, fontSize: 12),
-          ),
-        ),
-      );
-    }
-
-    final available = capacity - occupied;
-    final percentage = occupied / capacity;
-
-    final isFull = occupied >= capacity;
-    final isAlmostFull = percentage >= 0.9;
-
-    final statusColor = isFull
-        ? AppTheme.slotOccupied
-        : isAlmostFull
-        ? AppTheme.warning
-        : AppTheme.slotAvailable;
-
-    final statusText = isFull
-        ? 'Parkiran Penuh'
-        : isAlmostFull
-        ? 'Hampir Penuh'
-        : 'Kondisi Normal';
-
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(18),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            // NAMA LOKASI
-            Row(
-              children: [
-                Container(
-                  width: 46,
-                  height: 46,
-                  decoration: BoxDecoration(
-                    color: AppTheme.softBlue,
-                    borderRadius: BorderRadius.circular(14),
-                  ),
-                  child: const Icon(
-                    Icons.apartment_rounded,
-                    color: AppTheme.primaryBlue,
-                    size: 27,
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        location,
-                        style: const TextStyle(
-                          color: AppTheme.darkBlue,
-                          fontSize: 16,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 4),
-                      Text(
-                        'Kapasitas $capacity slot',
-                        style: const TextStyle(
-                          color: AppTheme.muted,
-                          fontSize: 12,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 22),
-
-            // JUMLAH SLOT
-            Row(
-              children: [
-                Expanded(
-                  child: _SlotInfo(
-                    label: 'Slot Terisi',
-                    value: occupied,
-                    color: AppTheme.slotOccupied,
-                    icon: Icons.directions_car_rounded,
-                  ),
-                ),
-                Container(width: 1, height: 55, color: const Color(0xFFE4EAF2)),
-                Expanded(
-                  child: _SlotInfo(
-                    label: 'Slot Tersedia',
-                    value: available,
-                    color: AppTheme.slotAvailable,
-                    icon: Icons.check_circle_outline,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 20),
-
-            // PERSENTASE KETERISIAN
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                const Text(
-                  'Tingkat Keterisian',
-                  style: TextStyle(color: AppTheme.muted, fontSize: 12),
-                ),
-                Text(
-                  '${(percentage * 100).round()}%',
-                  style: const TextStyle(
-                    color: AppTheme.darkBlue,
-                    fontWeight: FontWeight.w700,
-                    fontSize: 14,
-                  ),
-                ),
-              ],
-            ),
-
-            const SizedBox(height: 9),
-
-            ClipRRect(
-              borderRadius: BorderRadius.circular(10),
-              child: LinearProgressIndicator(
-                value: percentage.clamp(0.0, 1.0),
-                minHeight: 9,
-                backgroundColor: AppTheme.softBlue,
-                valueColor: AlwaysStoppedAnimation<Color>(statusColor),
+          // ── Bagian Tengah: Circular Progress Gauge ──
+          SizedBox(
+            width: 176,
+            height: 176,
+            child: CustomPaint(
+              painter: _CircularGaugePainter(
+                progress: ratio,
+                progressColor: gaugeColor,
+                trackColor: const Color(0xFFE8EEF8),
               ),
-            ),
-
-            const SizedBox(height: 14),
-
-            // STATUS LOKASI
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(
-                color: statusColor.withValues(alpha: 0.10),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Row(
-                children: [
-                  Icon(
-                    isFull
-                        ? Icons.cancel_outlined
-                        : isAlmostFull
-                        ? Icons.warning_amber_rounded
-                        : Icons.check_circle_outline,
-                    color: statusColor,
-                    size: 19,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      statusText,
-                      style: TextStyle(
-                        color: statusColor,
-                        fontWeight: FontWeight.w600,
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      '$percentage%',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF0C223E),
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        height: 1.1,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '$occupied / $capacity',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF0C223E),
+                        fontSize: 17,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      'Terisi',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF64748B),
                         fontSize: 12,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          const SizedBox(height: 26),
+
+          // ── Detail 3 Angka Sejajar ──
+          IntrinsicHeight(
+            child: Row(
+              children: [
+                Expanded(
+                  child: _DetailStatColumn(
+                    label: 'Terisi',
+                    value: occupied,
+                    background: const Color(0xFFFFF0E7),
+                    badgeChild: const Icon(
+                      Icons.two_wheeler_rounded,
+                      color: Color(0xFFDB6B32),
+                      size: 19,
+                    ),
+                  ),
+                ),
+                const VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  indent: 6,
+                  endIndent: 6,
+                  color: Color(0xFFE8EEF8),
+                ),
+                Expanded(
+                  child: _DetailStatColumn(
+                    label: 'Tersedia',
+                    value: available,
+                    background: const Color(0xFFE6F7EF),
+                    badgeChild: const Icon(
+                      Icons.check_circle_outline_rounded,
+                      color: Color(0xFF16A34A),
+                      size: 19,
+                    ),
+                  ),
+                ),
+                const VerticalDivider(
+                  width: 1,
+                  thickness: 1,
+                  indent: 6,
+                  endIndent: 6,
+                  color: Color(0xFFE8EEF8),
+                ),
+                Expanded(
+                  child: _DetailStatColumn(
+                    label: 'Kapasitas',
+                    value: capacity,
+                    background: const Color(0xFFEAF2FF),
+                    badgeChild: Text(
+                      'P',
+                      style: GoogleFonts.plusJakartaSans(
+                        color: const Color(0xFF1258C7),
+                        fontSize: 16,
+                        fontWeight: FontWeight.w800,
+                        height: 1,
                       ),
                     ),
                   ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-// INFORMASI SETIAP STATUS SLOT
-class _SlotInfo extends StatelessWidget {
-  final String label;
-  final int value;
-  final Color color;
-  final IconData icon;
-
-  const _SlotInfo({
-    required this.label,
-    required this.value,
-    required this.color,
-    required this.icon,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Row(
-            children: [
-              Icon(icon, color: color, size: 17),
-              const SizedBox(width: 5),
-              Expanded(
-                child: Text(
-                  label,
-                  style: const TextStyle(color: AppTheme.muted, fontSize: 11),
                 ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          Text(
-            '$value',
-            style: TextStyle(
-              color: color,
-              fontSize: 25,
-              fontWeight: FontWeight.w700,
+              ],
             ),
+          ),
+
+          const SizedBox(height: 16),
+          const Divider(height: 1, thickness: 1, color: Color(0xFFF1F5F9)),
+          const SizedBox(height: 14),
+
+          // ── Legend 1 Baris ──
+          const Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              _LegendDot(color: Color(0xFF16A34A), label: 'Tersedia'),
+              _LegendDot(color: Color(0xFFF59E0B), label: 'Hampir Penuh'),
+              _LegendDot(color: Color(0xFFDC2626), label: 'Penuh'),
+            ],
           ),
         ],
       ),
@@ -669,54 +546,133 @@ class _SlotInfo extends StatelessWidget {
   }
 }
 
-// LEGENDA
-class _LegendItem extends StatelessWidget {
-  final Color color;
+class _DetailStatColumn extends StatelessWidget {
   final String label;
-  final String description;
+  final int value;
+  final Color background;
+  final Widget badgeChild;
 
-  const _LegendItem({
-    required this.color,
+  const _DetailStatColumn({
     required this.label,
-    required this.description,
+    required this.value,
+    required this.background,
+    required this.badgeChild,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.start,
+    return Column(
+      mainAxisSize: MainAxisSize.min,
       children: [
         Container(
-          width: 13,
-          height: 13,
-          margin: const EdgeInsets.only(top: 3),
+          width: 34,
+          height: 34,
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: color,
-            borderRadius: BorderRadius.circular(4),
+            color: background,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: badgeChild,
+        ),
+        const SizedBox(height: 8),
+        Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            color: const Color(0xFF64748B),
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
           ),
         ),
-        const SizedBox(width: 10),
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(
-                  color: AppTheme.darkBlue,
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                ),
-              ),
-              const SizedBox(height: 3),
-              Text(
-                description,
-                style: const TextStyle(color: AppTheme.muted, fontSize: 11),
-              ),
-            ],
+        const SizedBox(height: 2),
+        Text(
+          '$value',
+          style: GoogleFonts.plusJakartaSans(
+            color: const Color(0xFF0C223E),
+            fontSize: 20,
+            fontWeight: FontWeight.w800,
           ),
         ),
       ],
     );
+  }
+}
+
+class _LegendDot extends StatelessWidget {
+  final Color color;
+  final String label;
+
+  const _LegendDot({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 8,
+          height: 8,
+          decoration: BoxDecoration(color: color, shape: BoxShape.circle),
+        ),
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: GoogleFonts.plusJakartaSans(
+            color: const Color(0xFF475569),
+            fontSize: 11.5,
+            fontWeight: FontWeight.w500,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// =====================================
+// PAINTER CIRCULAR PROGRESS GAUGE
+// =====================================
+
+class _CircularGaugePainter extends CustomPainter {
+  final double progress;
+  final Color progressColor;
+  final Color trackColor;
+
+  const _CircularGaugePainter({
+    required this.progress,
+    required this.progressColor,
+    required this.trackColor,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const strokeWidth = 12.0;
+    final center = Offset(size.width / 2, size.height / 2);
+    final radius = (math.min(size.width, size.height) - strokeWidth) / 2;
+    final rect = Rect.fromCircle(center: center, radius: radius);
+
+    final trackPaint = Paint()
+      ..color = trackColor
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = strokeWidth
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawCircle(center, radius, trackPaint);
+
+    if (progress > 0) {
+      final progressPaint = Paint()
+        ..color = progressColor
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = strokeWidth
+        ..strokeCap = StrokeCap.round;
+
+      final sweepAngle = 2 * math.pi * progress.clamp(0.0, 1.0);
+      canvas.drawArc(rect, -math.pi / 2, sweepAngle, false, progressPaint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _CircularGaugePainter oldDelegate) {
+    return oldDelegate.progress != progress ||
+        oldDelegate.progressColor != progressColor ||
+        oldDelegate.trackColor != trackColor;
   }
 }
