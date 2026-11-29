@@ -220,46 +220,31 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
         ),
         child: SafeArea(
           top: false,
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceAround,
-                  children: [
-                    _buildNavTab(
-                      index: 0,
-                      label: 'Beranda',
-                      icon: Icons.home_rounded,
-                      activeIcon: Icons.home_rounded,
-                    ),
-                    _buildNavTab(
-                      index: 1,
-                      label: 'Riwayat',
-                      icon: Icons.access_time_rounded,
-                      activeIcon: Icons.access_time_filled_rounded,
-                    ),
-                    _buildNavTab(
-                      index: 2,
-                      label: 'Profil',
-                      icon: Icons.person_outline_rounded,
-                      activeIcon: Icons.person_rounded,
-                    ),
-                  ],
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              children: [
+                _buildNavTab(
+                  index: 0,
+                  label: 'Beranda',
+                  icon: Icons.home_rounded,
+                  activeIcon: Icons.home_rounded,
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 6),
-                child: Text(
-                  'ParkSpot © 2026',
-                  style: GoogleFonts.poppins(
-                    fontSize: 10.5,
-                    color: const Color(0xFF94A3B8),
-                  ),
+                _buildNavTab(
+                  index: 1,
+                  label: 'Riwayat',
+                  icon: Icons.access_time_rounded,
+                  activeIcon: Icons.access_time_filled_rounded,
                 ),
-              ),
-            ],
+                _buildNavTab(
+                  index: 2,
+                  label: 'Profil',
+                  icon: Icons.person_outline_rounded,
+                  activeIcon: Icons.person_rounded,
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -339,7 +324,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                 child: SafeArea(
                   bottom: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 80),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 115),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -411,6 +396,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                             height: 1.45,
                           ),
                         ),
+                        const SizedBox(height: 18),
                       ],
                     ),
                   ),
@@ -444,7 +430,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
           ),
 
           // Jarak penyeimbang karena kartu menonjol keluar stack
-          const SizedBox(height: 72),
+          const SizedBox(height: 76),
 
           // ── 3. AREA KONTEN BAWAH ──
           Padding(

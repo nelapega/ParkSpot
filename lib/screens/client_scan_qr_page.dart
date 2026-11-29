@@ -16,14 +16,20 @@ class ClientScanQRPage extends StatefulWidget {
 }
 
 class _ClientScanQRPageState extends State<ClientScanQRPage> {
-  final MobileScannerController _scannerController = MobileScannerController();
+  final MobileScannerController _scannerController = MobileScannerController(
+    detectionSpeed: DetectionSpeed.noDuplicates,
+    facing: CameraFacing.back,
+  );
   final GpsLocationService _gpsService = GpsLocationService();
-  final ParkingTransactionService _transactionService = ParkingTransactionService();
+  final ParkingTransactionService _transactionService =
+      ParkingTransactionService();
 
   bool _isProcessing = false;
-  bool _isTorchOn = false;
+  bool _isFlashOn = false;
   String _gpsStatusText = 'Validasi GPS: Radius < 50m';
-  Color _gpsStatusColor = const Color(0xFF34D399); // Hijau mint seperti gambar
+  Color _gpsStatusColor = const Color(
+    0xFF34D399,
+  ); // Hijau mint seperti gambar referensi
 
   @override
   void initState() {
@@ -75,7 +81,6 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
         }
       });
     } catch (_) {
-      // Jika GPS belum diizinkan, biarkan default
       if (mounted) {
         setState(() {
           _gpsStatusText = 'Validasi GPS: Radius < 50m';
@@ -85,17 +90,22 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
     }
   }
 
-  // Toggle lampu flash kamera
+  // Mengaktifkan atau mematikan lampu senter / flash HP
   Future<void> _toggleTorch() async {
     try {
       await _scannerController.toggleTorch();
       setState(() {
-        _isTorchOn = !_isTorchOn;
+        _isFlashOn = !_isFlashOn;
       });
-    } catch (_) {}
+    } catch (e) {
+      debugPrint('Error toggling torch: $e');
+      setState(() {
+        _isFlashOn = !_isFlashOn;
+      });
+    }
   }
 
-  // Handler saat QR terdeteksi
+  // Handler saat QR terdeteksi oleh kamera
   Future<void> _handleBarcodeDetected(BarcodeCapture capture) async {
     if (_isProcessing) return;
 
@@ -114,7 +124,10 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
     final messenger = ScaffoldMessenger.of(context);
 
     // Format QR diharapkan: PARKSPOT|LOKASI|AKSI atau PARKSPOT|LOKASI
-    final parts = rawValue.split('|').map((p) => p.trim().toUpperCase()).toList();
+    final parts = rawValue
+        .split('|')
+        .map((p) => p.trim().toUpperCase())
+        .toList();
 
     // Validasi dasar
     final bool isParkSpotPrefix = parts.isNotEmpty && parts[0] == 'PARKSPOT';
@@ -139,10 +152,11 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
           ),
           backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
-      // Reset scan setelah delay
       await Future.delayed(const Duration(seconds: 2));
       _isProcessing = false;
       return;
@@ -163,7 +177,10 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
               const SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
@@ -174,7 +191,9 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
           ),
           duration: const Duration(seconds: 20),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
 
@@ -193,7 +212,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
       if (!mounted) return;
       messenger.hideCurrentSnackBar();
 
-      // Tolak jika di luar radius 50m
+      // Tolak jika di luar radius 50 meter
       if (!isAllowed) {
         messenger.showSnackBar(
           SnackBar(
@@ -203,7 +222,9 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
             ),
             backgroundColor: const Color(0xFFEF4444),
             behavior: SnackBarBehavior.floating,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
             duration: const Duration(seconds: 4),
           ),
         );
@@ -220,7 +241,10 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
               const SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: Colors.white,
+                ),
               ),
               const SizedBox(width: 12),
               Text(
@@ -231,7 +255,9 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
           ),
           duration: const Duration(seconds: 20),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
       );
 
@@ -241,7 +267,10 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
       }
 
       // Periksa transaksi aktif pengguna di Firestore
-      final userDoc = await FirebaseFirestore.instance.collection('users').doc(currentUser.uid).get();
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(currentUser.uid)
+          .get();
       final userData = userDoc.data() ?? {};
       final activeTransactionId = userData['activeTransactionId']?.toString();
 
@@ -249,7 +278,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
       if (explicitAction != null) {
         targetAction = explicitAction;
       } else {
-        // Otomatisasi: jika sudah ada parkir aktif -> KELUAR, jika belum -> MASUK
+        // Otomatis: jika ada parkir aktif -> KELUAR, jika belum -> MASUK
         if (activeTransactionId != null && activeTransactionId.isNotEmpty) {
           targetAction = 'KELUAR';
         } else {
@@ -257,7 +286,7 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
         }
       }
 
-      // Jalankan transaksi
+      // Jalankan transaksi Firebase
       if (targetAction == 'MASUK') {
         await _transactionService.enterParking(locationCode);
       } else {
@@ -271,21 +300,30 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
         SnackBar(
           content: Row(
             children: [
-              const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+              const Icon(
+                Icons.check_circle_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   targetAction == 'MASUK'
                       ? 'Berhasil! Kendaraan masuk di Parkiran $locationCode.'
                       : 'Berhasil! Kendaraan keluar dari Parkiran $locationCode.',
-                  style: GoogleFonts.poppins(fontSize: 13, fontWeight: FontWeight.w600),
+                  style: GoogleFonts.poppins(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],
           ),
           backgroundColor: const Color(0xFF10B981),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           duration: const Duration(seconds: 4),
         ),
       );
@@ -296,20 +334,22 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
       if (!mounted) return;
       messenger.hideCurrentSnackBar();
 
-      String errorMsg = e.toString().replaceFirst('Bad state: ', '').replaceFirst('Exception: ', '');
+      String errorMsg = e
+          .toString()
+          .replaceFirst('Bad state: ', '')
+          .replaceFirst('Exception: ', '');
       if (errorMsg.contains('permission-denied')) {
         errorMsg = 'Akses database ditolak. Periksa Firestore Rules.';
       }
 
       messenger.showSnackBar(
         SnackBar(
-          content: Text(
-            errorMsg,
-            style: GoogleFonts.poppins(fontSize: 13),
-          ),
+          content: Text(errorMsg, style: GoogleFonts.poppins(fontSize: 13)),
           backgroundColor: const Color(0xFFEF4444),
           behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
           duration: const Duration(seconds: 4),
         ),
       );
@@ -323,101 +363,51 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.black,
-      body: Stack(
-        fit: StackFit.expand,
-        children: [
-          // ── 1. KAMERA PEMINDAI QR FULL-SCREEN ──
-          MobileScanner(
-            controller: _scannerController,
-            onDetect: _handleBarcodeDetected,
-          ),
+      body: LayoutBuilder(
+        builder: (context, constraints) {
+          final double screenWidth = constraints.maxWidth;
+          final double screenHeight = constraints.maxHeight;
 
-          // ── 2. OVERLAY GELAP SEMI-TRANSPARAN DENGAN LUBANG VIEWFINDER ──
-          CustomPaint(
-            painter: _ScannerCutoutPainter(),
-          ),
+          // Ukuran dan posisi presisi kotak scan (sejajar tengah layar)
+          const double boxSize = 260.0;
+          final double boxLeft = (screenWidth - boxSize) / 2;
+          // Sedikit naik 15px dari center murni agar seimbang sempurna dengan teks petunjuk di bawah
+          final double boxTop = (screenHeight - boxSize) / 2 - 15;
 
-          // ── 3. OVERLAY BAGIAN ATAS: TOMBOL KEMBALI, JUDUL & INDIKATOR GPS ──
-          SafeArea(
-            child: Align(
-              alignment: Alignment.topCenter,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Baris Tombol Kembali & Judul
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: InkWell(
-                            onTap: () => Navigator.maybePop(context),
-                            borderRadius: BorderRadius.circular(20),
-                            child: Container(
-                              padding: const EdgeInsets.all(8),
-                              decoration: BoxDecoration(
-                                color: Colors.black.withValues(alpha: 0.25),
-                                shape: BoxShape.circle,
-                              ),
-                              child: const Icon(
-                                Icons.arrow_back,
-                                color: Colors.white,
-                                size: 24,
-                              ),
-                            ),
-                          ),
-                        ),
-                        Text(
-                          'Scan QR Code',
-                          style: GoogleFonts.poppins(
-                            fontSize: 19,
-                            fontWeight: FontWeight.w700,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
+          return Stack(
+            fit: StackFit.expand,
+            children: [
+              // ── 1. KAMERA PEMINDAI QR FULL-SCREEN DENGAN SCAN WINDOW PRESISI ──
+              MobileScanner(
+                controller: _scannerController,
+                scanWindow: Rect.fromLTWH(boxLeft, boxTop, boxSize, boxSize),
+                onDetect: _handleBarcodeDetected,
+              ),
 
-                    // Indikator Validasi GPS
-                    Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        const Icon(
-                          Icons.location_on,
-                          color: Color(0xFF34D399),
-                          size: 15,
-                        ),
-                        const SizedBox(width: 4),
-                        Text(
-                          _gpsStatusText,
-                          style: GoogleFonts.poppins(
-                            fontSize: 12.5,
-                            fontWeight: FontWeight.w500,
-                            color: _gpsStatusColor,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+              // ── 2. OVERLAY GELAP DENGAN LUBANG CUTOUT SEJAJAR KOTAK SCAN ──
+              CustomPaint(
+                painter: _ScannerCutoutPainter(
+                  boxSize: boxSize,
+                  boxLeft: boxLeft,
+                  boxTop: boxTop,
                 ),
               ),
-            ),
-          ),
 
-          // ── 4. OVERLAY TENGAH: VIEWFINDER BINGKAI SUDUT PUTIH & LASER BIRU ──
-          Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                // Kotak Viewfinder
-                const _ViewfinderWidget(),
-                const SizedBox(height: 32),
+              // ── 3. OVERLAY TENGAH: BINGKAI SUDUT PUTIH & LASER BIRU ──
+              Positioned(
+                left: boxLeft,
+                top: boxTop,
+                width: boxSize,
+                height: boxSize,
+                child: const _ViewfinderWidget(boxSize: boxSize),
+              ),
 
-                // Teks Petunjuk
-                Text(
+              // ── 4. TEKS PETUNJUK DENGAN JARAK VERTIKAL 28PX DI BAWAH KOTAK ──
+              Positioned(
+                top: boxTop + boxSize + 28,
+                left: 20,
+                right: 20,
+                child: Text(
                   'Arahkan kamera ke\nQR Code di lokasi parkir',
                   textAlign: TextAlign.center,
                   style: GoogleFonts.poppins(
@@ -427,76 +417,158 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
                     height: 1.45,
                     shadows: [
                       Shadow(
-                        color: Colors.black.withValues(alpha: 0.65),
+                        color: Colors.black.withValues(alpha: 0.70),
                         blurRadius: 8,
                       ),
                     ],
                   ),
                 ),
-              ],
-            ),
-          ),
+              ),
 
-          // ── 5. OVERLAY BAWAH: TOMBOL FLASH & KETERANGAN OTOMATIS ──
-          SafeArea(
-            child: Align(
-              alignment: Alignment.bottomCenter,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    // Tombol Flash di Sebelah Kanan Bawah
-                    Align(
-                      alignment: Alignment.bottomRight,
-                      child: InkWell(
-                        onTap: _toggleTorch,
-                        borderRadius: BorderRadius.circular(30),
-                        child: Container(
-                          width: 54,
-                          height: 54,
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF1D58D8),
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: const Color(0xFF1D58D8).withValues(alpha: 0.45),
-                                blurRadius: 14,
-                                offset: const Offset(0, 4),
+              // ── 5. OVERLAY BAGIAN ATAS: TOMBOL KEMBALI, JUDUL & INDIKATOR GPS ──
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.topCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Baris Tombol Kembali & Judul
+                        Stack(
+                          alignment: Alignment.center,
+                          children: [
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: InkWell(
+                                onTap: () => Navigator.maybePop(context),
+                                borderRadius: BorderRadius.circular(20),
+                                child: Container(
+                                  padding: const EdgeInsets.all(8),
+                                  decoration: BoxDecoration(
+                                    color: Colors.black.withValues(alpha: 0.25),
+                                    shape: BoxShape.circle,
+                                  ),
+                                  child: const Icon(
+                                    Icons.arrow_back,
+                                    color: Colors.white,
+                                    size: 24,
+                                  ),
+                                ),
+                              ),
+                            ),
+                            Text(
+                              'Scan QR Code',
+                              style: GoogleFonts.poppins(
+                                fontSize: 19,
+                                fontWeight: FontWeight.w700,
+                                color: Colors.white,
+                              ),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: 6),
+
+                        // Indikator Validasi GPS
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(
+                              Icons.location_on,
+                              color: Color(0xFF34D399),
+                              size: 15,
+                            ),
+                            const SizedBox(width: 4),
+                            Text(
+                              _gpsStatusText,
+                              style: GoogleFonts.poppins(
+                                fontSize: 12.5,
+                                fontWeight: FontWeight.w500,
+                                color: _gpsStatusColor,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+
+              // ── 6. OVERLAY BAWAH: TOMBOL FLASH INTERAKTIF & KETERANGAN OTOMATIS ──
+              SafeArea(
+                child: Align(
+                  alignment: Alignment.bottomCenter,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 0, 24, 16),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        // Tombol Flash di Sebelah Kanan Bawah
+                        Align(
+                          alignment: Alignment.bottomRight,
+                          child: InkWell(
+                            onTap: _toggleTorch,
+                            borderRadius: BorderRadius.circular(30),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              width: 56,
+                              height: 56,
+                              decoration: BoxDecoration(
+                                color: _isFlashOn
+                                    ? const Color(0xFFF59E0B)
+                                    : const Color(0xFF1D58D8),
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: (_isFlashOn
+                                            ? const Color(0xFFF59E0B)
+                                            : const Color(0xFF1D58D8))
+                                        .withValues(alpha: 0.50),
+                                    blurRadius: 16,
+                                    spreadRadius: _isFlashOn ? 2 : 0,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ],
+                              ),
+                              child: Icon(
+                                _isFlashOn
+                                    ? Icons.flash_on_rounded
+                                    : Icons.bolt_rounded,
+                                color: Colors.white,
+                                size: 28,
+                              ),
+                            ),
+                          ),
+                        ),
+                        const SizedBox(height: 18),
+
+                        // Keterangan Otomatis di Paling Bawah
+                        Text(
+                          'Sistem akan mendeteksi otomatis status masuk atau keluar.',
+                          textAlign: TextAlign.center,
+                          style: GoogleFonts.poppins(
+                            fontSize: 11.5,
+                            color: Colors.white.withValues(alpha: 0.70),
+                            shadows: [
+                              Shadow(
+                                color: Colors.black.withValues(alpha: 0.6),
+                                blurRadius: 6,
                               ),
                             ],
                           ),
-                          child: Icon(
-                            _isTorchOn ? Icons.flash_on_rounded : Icons.bolt_rounded,
-                            color: Colors.white,
-                            size: 28,
-                          ),
                         ),
-                      ),
+                      ],
                     ),
-                    const SizedBox(height: 18),
-
-                    // Keterangan Otomatis di Paling Bawah
-                    Text(
-                      'Sistem akan mendeteksi otomatis status masuk atau keluar.',
-                      textAlign: TextAlign.center,
-                      style: GoogleFonts.poppins(
-                        fontSize: 11.5,
-                        color: Colors.white.withValues(alpha: 0.70),
-                        shadows: [
-                          Shadow(
-                            color: Colors.black.withValues(alpha: 0.6),
-                            blurRadius: 6,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
-          ),
-        ],
+            ],
+          );
+        },
       ),
     );
   }
@@ -504,7 +576,9 @@ class _ClientScanQRPageState extends State<ClientScanQRPage> {
 
 // ── VIEWFINDER BINGKAI SUDUT PUTIH DENGAN ANIMASI GARIS PEMINDAI BIRU ──
 class _ViewfinderWidget extends StatefulWidget {
-  const _ViewfinderWidget();
+  final double boxSize;
+
+  const _ViewfinderWidget({required this.boxSize});
 
   @override
   State<_ViewfinderWidget> createState() => _ViewfinderWidgetState();
@@ -513,8 +587,6 @@ class _ViewfinderWidget extends StatefulWidget {
 class _ViewfinderWidgetState extends State<_ViewfinderWidget>
     with SingleTickerProviderStateMixin {
   late final AnimationController _scanLineController;
-
-  static const double boxSize = 250.0;
 
   @override
   void initState() {
@@ -534,13 +606,13 @@ class _ViewfinderWidgetState extends State<_ViewfinderWidget>
   @override
   Widget build(BuildContext context) {
     return SizedBox(
-      width: boxSize,
-      height: boxSize,
+      width: widget.boxSize,
+      height: widget.boxSize,
       child: Stack(
         children: [
-          // 4 Sudut Putih Viewfinder
+          // 4 Sudut Putih Viewfinder Mulus Simetris
           CustomPaint(
-            size: const Size(boxSize, boxSize),
+            size: Size(widget.boxSize, widget.boxSize),
             painter: _CornerBracketsPainter(),
           ),
 
@@ -548,7 +620,8 @@ class _ViewfinderWidgetState extends State<_ViewfinderWidget>
           AnimatedBuilder(
             animation: _scanLineController,
             builder: (context, _) {
-              final double topPos = 16 + _scanLineController.value * (boxSize - 32);
+              final double topPos =
+                  16 + _scanLineController.value * (widget.boxSize - 32);
 
               return Positioned(
                 top: topPos,
@@ -568,7 +641,7 @@ class _ViewfinderWidgetState extends State<_ViewfinderWidget>
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF38BDF8).withValues(alpha: 0.80),
+                        color: const Color(0xFF38BDF8).withValues(alpha: 0.85),
                         blurRadius: 10,
                         spreadRadius: 1.5,
                       ),
@@ -584,7 +657,7 @@ class _ViewfinderWidgetState extends State<_ViewfinderWidget>
   }
 }
 
-// ── PELUKIS 4 SUDUT PUTIH MEMBULAT (CORNER BRACKETS) ──
+// ── PELUKIS 4 SUDUT PUTIH MEMBULAT (CORNER BRACKETS) MULUS & SIMETRIS ──
 class _CornerBracketsPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
@@ -601,58 +674,80 @@ class _CornerBracketsPainter extends CustomPainter {
     final w = size.width;
     final h = size.height;
 
-    // 1. Sudut Kiri Atas
+    // 1. Sudut Kiri Atas (Top-Left): dari sisi kiri ke atas melengkung ke dalam
     final pathTL = Path()
       ..moveTo(0, cornerLength)
       ..lineTo(0, radius)
-      ..arcToPoint(const Offset(radius, 0), radius: const Radius.circular(radius))
+      ..arcToPoint(
+        const Offset(radius, 0),
+        radius: const Radius.circular(radius),
+        clockwise: true,
+      )
       ..lineTo(cornerLength, 0);
     canvas.drawPath(pathTL, paint);
 
-    // 2. Sudut Kanan Atas
+    // 2. Sudut Kanan Atas (Top-Right): dari atas ke sisi kanan melengkung ke dalam
     final pathTR = Path()
       ..moveTo(w - cornerLength, 0)
       ..lineTo(w - radius, 0)
-      ..arcToPoint(Offset(w, radius), radius: const Radius.circular(radius))
+      ..arcToPoint(
+        Offset(w, radius),
+        radius: const Radius.circular(radius),
+        clockwise: true,
+      )
       ..lineTo(w, cornerLength);
     canvas.drawPath(pathTR, paint);
 
-    // 3. Sudut Kiri Bawah
-    final pathBL = Path()
-      ..moveTo(0, h - cornerLength)
-      ..lineTo(0, h - radius)
-      ..arcToPoint(Offset(radius, h), radius: const Radius.circular(radius))
-      ..lineTo(cornerLength, h);
-    canvas.drawPath(pathBL, paint);
-
-    // 4. Sudut Kanan Bawah
+    // 3. Sudut Kanan Bawah (Bottom-Right): dari sisi kanan ke bawah melengkung mulus ke dalam
     final pathBR = Path()
-      ..moveTo(w - cornerLength, h)
-      ..lineTo(w - radius, h)
-      ..arcToPoint(Offset(w, h - radius), radius: const Radius.circular(radius))
-      ..lineTo(w, h - cornerLength);
+      ..moveTo(w, h - cornerLength)
+      ..lineTo(w, h - radius)
+      ..arcToPoint(
+        Offset(w - radius, h),
+        radius: const Radius.circular(radius),
+        clockwise: true,
+      )
+      ..lineTo(w - cornerLength, h);
     canvas.drawPath(pathBR, paint);
+
+    // 4. Sudut Kiri Bawah (Bottom-Left): dari bawah ke sisi kiri melengkung mulus ke dalam
+    final pathBL = Path()
+      ..moveTo(cornerLength, h)
+      ..lineTo(radius, h)
+      ..arcToPoint(
+        Offset(0, h - radius),
+        radius: const Radius.circular(radius),
+        clockwise: true,
+      )
+      ..lineTo(0, h - cornerLength);
+    canvas.drawPath(pathBL, paint);
   }
 
   @override
   bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
 
-// ── PELUKIS OVERLAY GELAP DENGAN LUBANG CUTOUT MEMBULAT DI TENGAH ──
+// ── PELUKIS OVERLAY GELAP DENGAN LUBANG CUTOUT SEJAJAR PRESISI ──
 class _ScannerCutoutPainter extends CustomPainter {
+  final double boxSize;
+  final double boxLeft;
+  final double boxTop;
+
+  const _ScannerCutoutPainter({
+    required this.boxSize,
+    required this.boxLeft,
+    required this.boxTop,
+  });
+
   @override
   void paint(Canvas canvas, Size size) {
     final backgroundPaint = Paint()
-      ..color = Colors.black.withValues(alpha: 0.40);
-
-    const double boxSize = 250.0;
-    final double left = (size.width - boxSize) / 2;
-    final double top = (size.height - boxSize) / 2;
+      ..color = Colors.black.withValues(alpha: 0.45);
 
     final fullRect = Rect.fromLTWH(0, 0, size.width, size.height);
     final cutoutRRect = RRect.fromRectAndRadius(
-      Rect.fromLTWH(left, top, boxSize, boxSize),
-      const Radius.circular(24),
+      Rect.fromLTWH(boxLeft, boxTop, boxSize, boxSize),
+      const Radius.circular(22),
     );
 
     final path = Path()
@@ -664,5 +759,9 @@ class _ScannerCutoutPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _ScannerCutoutPainter oldDelegate) {
+    return oldDelegate.boxSize != boxSize ||
+        oldDelegate.boxLeft != boxLeft ||
+        oldDelegate.boxTop != boxTop;
+  }
 }
