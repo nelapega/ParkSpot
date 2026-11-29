@@ -158,21 +158,12 @@ class _ClientHistoryPageState extends State<ClientHistoryPage> {
                       letterSpacing: -0.2,
                     ),
                   ),
-                  const SizedBox(height: 4),
-                  const Text(
-                    'Lihat catatan kendaraan masuk dan keluar.',
-                    style: TextStyle(
-                      fontSize: 12.5,
-                      color: AppTheme.muted,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Center(child: _buildLocationFilters()),
+                  const SizedBox(height: 14),
+                  _buildLocationFilters(),
                 ],
               ),
             ),
-            const SizedBox(height: 18),
+            const SizedBox(height: 16),
             Expanded(
               child: StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
                 stream: _historyStream,
@@ -257,49 +248,53 @@ class _ClientHistoryPageState extends State<ClientHistoryPage> {
   }
 
   Widget _buildLocationFilters() {
-    return Wrap(
-      alignment: WrapAlignment.center,
-      spacing: 8,
-      runSpacing: 8,
+    return Row(
       children: _locationFilters.map((location) {
         final isSelected = _selectedLocation == location;
+        final isLast = location == _locationFilters.last;
 
-        return PressableScale(
-          child: GestureDetector(
-            behavior: HitTestBehavior.opaque,
-            onTap: () {
-              if (_selectedLocation == location) return;
+        return Expanded(
+          child: Padding(
+            padding: EdgeInsets.only(right: isLast ? 0 : 8),
+            child: PressableScale(
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () {
+                  if (_selectedLocation == location) return;
 
-              setState(() {
-                _selectedLocation = location;
-              });
-            },
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 180),
-              curve: Curves.easeOutCubic,
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 9),
-              decoration: BoxDecoration(
-                color: isSelected ? AppTheme.primaryStrong : Colors.white,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(
-                  color: isSelected ? AppTheme.primaryStrong : AppTheme.border,
-                ),
-                boxShadow: isSelected
-                    ? [
-                        BoxShadow(
-                          color: AppTheme.primaryStrong.withValues(alpha: 0.18),
-                          blurRadius: 10,
-                          offset: const Offset(0, 4),
-                        ),
-                      ]
-                    : null,
-              ),
-              child: Text(
-                location,
-                style: TextStyle(
-                  fontSize: 12.5,
-                  fontWeight: FontWeight.w600,
-                  color: isSelected ? Colors.white : AppTheme.darkBlue,
+                  setState(() {
+                    _selectedLocation = location;
+                  });
+                },
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 180),
+                  curve: Curves.easeOutCubic,
+                  padding: const EdgeInsets.symmetric(vertical: 9),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: isSelected ? AppTheme.primaryStrong : Colors.white,
+                    borderRadius: BorderRadius.circular(999),
+                    border: Border.all(
+                      color: isSelected ? AppTheme.primaryStrong : AppTheme.border,
+                    ),
+                    boxShadow: isSelected
+                        ? [
+                            BoxShadow(
+                              color: AppTheme.primaryStrong.withValues(alpha: 0.18),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ]
+                        : null,
+                  ),
+                  child: Text(
+                    location,
+                    style: TextStyle(
+                      fontSize: 12.5,
+                      fontWeight: FontWeight.w600,
+                      color: isSelected ? Colors.white : AppTheme.darkBlue,
+                    ),
+                  ),
                 ),
               ),
             ),
