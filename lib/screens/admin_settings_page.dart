@@ -9,6 +9,7 @@ import 'package:file_saver/file_saver.dart';
 
 import 'admin_capacity_settings.dart';
 import '../theme/app_theme.dart';
+import '../widgets/confirm_logout_dialog.dart';
 
 class AdminSettingsPage extends StatefulWidget {
   const AdminSettingsPage({super.key});
@@ -148,36 +149,12 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
   // ==========================================
 
   Future<void> _logout() async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(18),
-          ),
-          title: Text(
-            'Keluar Admin',
-            style: GoogleFonts.plusJakartaSans(fontWeight: FontWeight.w700),
-          ),
-          content: Text(
-            'Apakah kamu yakin ingin keluar dari akun Admin?',
-            style: GoogleFonts.plusJakartaSans(),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext, false),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () => Navigator.pop(dialogContext, true),
-              child: const Text('Keluar'),
-            ),
-          ],
-        );
-      },
+    final confirm = await showLogoutConfirmDialog(
+      context,
+      subtitle: 'Apakah Anda yakin ingin keluar dari akun Admin?',
     );
 
-    if (confirm != true) return;
+    if (!confirm) return;
 
     try {
       await FirebaseAuth.instance.signOut();

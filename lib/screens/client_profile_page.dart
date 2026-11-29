@@ -7,6 +7,7 @@ import 'package:image_picker/image_picker.dart';
 
 import '../theme/app_theme.dart';
 import '../widgets/soft_ui.dart';
+import '../widgets/confirm_logout_dialog.dart';
 import '../services/auth_service.dart';
 import '../services/stnk_storage_service.dart';
 
@@ -171,29 +172,14 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
     }
   }
 
-  void _showLogoutDialog() {
-    showDialog(
-      context: context,
-      builder: (dialogContext) {
-        return AlertDialog(
-          title: const Text('Keluar Akun'),
-          content: const Text('Apakah kamu yakin ingin keluar dari akun?'),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: const Text('Batal'),
-            ),
-            FilledButton(
-              onPressed: () {
-                Navigator.pop(dialogContext);
-                _logout();
-              },
-              child: const Text('Keluar'),
-            ),
-          ],
-        );
-      },
+  Future<void> _showLogoutDialog() async {
+    final confirm = await showLogoutConfirmDialog(
+      context,
+      subtitle: 'Apakah Anda yakin ingin keluar dari aplikasi?',
     );
+
+    if (!confirm || !mounted) return;
+    await _logout();
   }
 
   @override
