@@ -266,66 +266,35 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
         child: SafeArea(
           child: Column(
             children: [
-              // ── TOP BAR: BACK BUTTON & BADGE ──
+              // ── TOP BAR: BACK BUTTON ──
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
-                child: Row(
-                  children: [
-                    InkWell(
-                      onTap: () => Navigator.maybePop(context),
-                      borderRadius: BorderRadius.circular(24),
-                      child: Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
-                          border: Border.all(color: const Color(0xFFE2EBF5)),
-                          boxShadow: [
-                            BoxShadow(
-                              color: const Color(0xFF1976D2).withValues(alpha: 0.08),
-                              blurRadius: 10,
-                              offset: const Offset(0, 3),
-                            ),
-                          ],
-                        ),
-                        child: const Icon(
-                          Icons.arrow_back_ios_new_rounded,
-                          size: 18,
-                          color: Color(0xFF0C223E),
-                        ),
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                child: Align(
+                  alignment: Alignment.centerLeft,
+                  child: InkWell(
+                    onTap: () => Navigator.maybePop(context),
+                    borderRadius: BorderRadius.circular(24),
+                    child: Container(
+                      padding: const EdgeInsets.all(9),
                       decoration: BoxDecoration(
-                        color: const Color(0xFF1976D2).withValues(alpha: 0.10),
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(
-                          color: const Color(0xFF1976D2).withValues(alpha: 0.20),
-                        ),
-                      ),
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const Icon(
-                            Icons.person_add_alt_1_rounded,
-                            size: 15,
-                            color: Color(0xFF1976D2),
-                          ),
-                          const SizedBox(width: 6),
-                          Text(
-                            'Registrasi',
-                            style: GoogleFonts.poppins(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: const Color(0xFF1976D2),
-                            ),
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFE2EBF5)),
+                        boxShadow: [
+                          BoxShadow(
+                            color: const Color(0xFF1976D2).withValues(alpha: 0.08),
+                            blurRadius: 10,
+                            offset: const Offset(0, 3),
                           ),
                         ],
                       ),
+                      child: const Icon(
+                        Icons.arrow_back_ios_new_rounded,
+                        size: 18,
+                        color: Color(0xFF0C223E),
+                      ),
                     ),
-                  ],
+                  ),
                 ),
               ),
 
