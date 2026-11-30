@@ -685,20 +685,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                               color: const Color(0xFF1258C7),
                             ),
                           ),
-                          const SizedBox(height: 8),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 16),
-                            child: Text(
-                              'Masuk ke akunmu untuk mengecek slot parkir dan layanan ParkSpot.',
-                              textAlign: TextAlign.center,
-                              style: GoogleFonts.plusJakartaSans(
-                                fontSize: 12.5,
-                                color: const Color(0xFF536780),
-                                height: 1.45,
-                              ),
-                            ),
-                          ),
-                          const SizedBox(height: 24),
+                          const SizedBox(height: 15),
 
                           // ── FORM CARD ──
                           Container(
