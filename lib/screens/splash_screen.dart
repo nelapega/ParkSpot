@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 
+import '../services/auth_service.dart';
+import 'admin_dashboard_page.dart';
+import 'client_dashboard_page.dart';
 import 'welcome_page.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -20,6 +23,8 @@ class _SplashScreenState extends State<SplashScreen>
   late final Animation<double> _fadeAnimation;
   late final Animation<double> _scaleAnimation;
   late final Animation<double> _slideAnimation;
+
+  final AuthService _authService = AuthService();
 
   @override
   void initState() {
@@ -60,24 +65,58 @@ class _SplashScreenState extends State<SplashScreen>
     )..repeat(reverse: true);
 
     _entranceController.forward();
-    _navigateToWelcome();
+    _checkSessionAndNavigate();
   }
 
-  Future<void> _navigateToWelcome() async {
-    await Future.delayed(const Duration(seconds: 3));
+  Future<void> _checkSessionAndNavigate() async {
+    // Jalankan animasi splash minimal 3 detik bersamaan dengan pengecekan sesi.
+    final results = await Future.wait([
+      Future.delayed(const Duration(seconds: 3)),
+      _authService.resolveInitialSession(),
+    ]);
 
     if (!mounted) return;
 
+    final sessionResult = results[1] as SessionCheckResult;
+
+    Widget targetPage;
+    switch (sessionResult.route) {
+      case SessionRoute.clientDashboard:
+        targetPage = const ClientDashboardPage();
+        break;
+      case SessionRoute.adminDashboard:
+        targetPage = const AdminDashboardPage();
+        break;
+      case SessionRoute.welcome:
+        targetPage = const WelcomePage();
+        break;
+    }
+
     Navigator.of(context).pushReplacement(
       PageRouteBuilder(
-        pageBuilder: (context, animation, secondaryAnimation) =>
-            const WelcomePage(),
+        pageBuilder: (context, animation, secondaryAnimation) => targetPage,
         transitionsBuilder: (context, animation, secondaryAnimation, child) {
           return FadeTransition(opacity: animation, child: child);
         },
         transitionDuration: const Duration(milliseconds: 600),
       ),
     );
+
+    if (sessionResult.expired && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Sesi login kamu telah berakhir. Silakan masuk kembali.',
+            style: GoogleFonts.plusJakartaSans(fontSize: 13),
+          ),
+          backgroundColor: const Color(0xFF0C223E),
+          behavior: SnackBarBehavior.floating,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+        ),
+      );
+    }
   }
 
   @override
@@ -128,7 +167,6 @@ class _SplashScreenState extends State<SplashScreen>
                   // Floating offset naik-turun halus (±4 pixel)
                   final floatOffset =
                       math.sin(_floatingController.value * math.pi) * 4.0;
-                  // Pulse halus untuk glow
 
                   return FadeTransition(
                     opacity: _fadeAnimation,
