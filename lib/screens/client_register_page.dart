@@ -8,9 +8,12 @@ import 'package:google_fonts/google_fonts.dart';
 
 import '../services/auth_service.dart';
 import '../services/stnk_storage_service.dart';
+import 'client_dashboard_page.dart';
 
 class ClientRegisterPage extends StatefulWidget {
-  const ClientRegisterPage({super.key});
+  final User? initialGoogleUser;
+
+  const ClientRegisterPage({super.key, this.initialGoogleUser});
 
   @override
   State<ClientRegisterPage> createState() => _ClientRegisterPageState();
@@ -26,17 +29,48 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
 
   final AuthService _authService = AuthService();
   final StnkStorageService _stnkStorageService = StnkStorageService();
-
   final ImagePicker _imagePicker = ImagePicker();
 
   String _role = 'Mahasiswa';
   bool _hidePassword = true;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
+
+  User? _connectedGoogleUser;
 
   XFile? _stnkImage;
   Uint8List? _stnkImageBytes;
 
   static const int _maxImageSize = 5 * 1024 * 1024;
+
+  // Domain resmi yang diizinkan agar pengguna memakai akun email aktif sehari-hari.
+  static const List<String> _allowedEmailDomains = [
+    'gmail.com',
+    'googlemail.com',
+    'teknokrat.ac.id',
+    'yahoo.com',
+    'yahoo.co.id',
+    'outlook.com',
+    'hotmail.com',
+    'icloud.com',
+  ];
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialGoogleUser != null) {
+      _applyGoogleUser(widget.initialGoogleUser!);
+    }
+  }
+
+  void _applyGoogleUser(User user) {
+    _connectedGoogleUser = user;
+    _emailController.text = user.email ?? '';
+    if (_nameController.text.trim().isEmpty &&
+        (user.displayName ?? '').trim().isNotEmpty) {
+      _nameController.text = user.displayName!.trim();
+    }
+  }
 
   @override
   void dispose() {
@@ -47,9 +81,115 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
     super.dispose();
   }
 
+  bool _isTrustedEmailDomain(String email) {
+    final parts = email.toLowerCase().split('@');
+    if (parts.length != 2) return false;
+    final domain = parts[1];
+    return _allowedEmailDomains.any(
+      (allowed) => domain == allowed || domain.endsWith('.$allowed'),
+    );
+  }
+
+  void _showSnackBar(
+    String message, {
+    Color backgroundColor = const Color(0xFFEF4444),
+  }) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+        ),
+        backgroundColor: backgroundColor,
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  // Menghubungkan akun Gmail yang sudah ada di perangkat/browser pengguna.
+  Future<void> _connectWithGoogle() async {
+    if (_isLoading || _isGoogleLoading) return;
+
+    setState(() => _isGoogleLoading = true);
+
+    try {
+      final credential = await _authService.signInWithGoogle(rememberMe: true);
+      final user = credential.user;
+
+      if (user == null) {
+        throw Exception('Gagal mengambil data akun Google.');
+      }
+
+      // Cek apakah akun Gmail ini sudah terdaftar lengkap di Firestore.
+      final existingDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      if (!mounted) return;
+
+      if (existingDoc.exists &&
+          (existingDoc.data()?['stnkPhotoPath'] ?? '').toString().isNotEmpty) {
+        await _authService.completeClientSession(
+          uid: user.uid,
+          rememberMe: true,
+        );
+
+        if (!mounted) return;
+        _showSnackBar(
+          'Akun Gmail sudah terdaftar. Mengarahkan ke Beranda...',
+          backgroundColor: const Color(0xFF10B981),
+        );
+
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const ClientDashboardPage()),
+          (route) => false,
+        );
+        return;
+      }
+
+      setState(() {
+        _applyGoogleUser(user);
+      });
+
+      _showSnackBar(
+        'Akun Gmail ${user.email} terhubung! Lengkapi data kendaraan & STNK di bawah.',
+        backgroundColor: const Color(0xFF1258C7),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'popup-closed-by-user' || e.code == 'canceled') {
+        return;
+      }
+      _showSnackBar('Gagal menghubungkan akun Google (${e.code}).');
+    } catch (e) {
+      if (!mounted) return;
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      if (!msg.toLowerCase().contains('cancel')) {
+        _showSnackBar('Gagal memilih akun Google: $msg');
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isGoogleLoading = false);
+      }
+    }
+  }
+
+  // Memutuskan pilihan akun Google jika ingin ganti cara daftar.
+  Future<void> _disconnectGoogleAccount() async {
+    await _authService.logout();
+    if (!mounted) return;
+    setState(() {
+      _connectedGoogleUser = null;
+      _emailController.clear();
+    });
+  }
+
   // Memilih foto STNK dari galeri.
   Future<void> _pickStnkImage() async {
-    if (_isLoading) return;
+    if (_isLoading || _isGoogleLoading) return;
 
     try {
       final pickedImage = await _imagePicker.pickImage(
@@ -86,22 +226,10 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
       });
     } catch (e) {
       if (!mounted) return;
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            e.toString().replaceFirst('Exception: ', ''),
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
-          ),
-          backgroundColor: const Color(0xFFEF4444),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
+      _showSnackBar(e.toString().replaceFirst('Exception: ', ''));
     }
   }
 
-  // Menghapus foto STNK yang dipilih.
   void _removeStnkImage() {
     setState(() {
       _stnkImage = null;
@@ -109,83 +237,184 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
     });
   }
 
-  // Proses registrasi pengguna.
+  // Dialog konfirmasi bahwa tautan verifikasi telah dikirim ke Gmail pengguna.
+  Future<void> _showVerificationSentDialog(String email) async {
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return Dialog(
+          backgroundColor: Colors.white,
+          surfaceTintColor: Colors.transparent,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(24),
+          ),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 400),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(14),
+                    decoration: const BoxDecoration(
+                      color: Color(0xFFEEF4FF),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.mark_email_unread_rounded,
+                      color: Color(0xFF1258C7),
+                      size: 34,
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    'Verifikasi Email Gmail Kamu',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 18,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF0C223E),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    'Tautan verifikasi telah dikirim ke:\n$email\n\nBuka aplikasi Gmail kamu, klik tautan verifikasi tersebut, lalu silakan masuk kembali ke ParkSpot.',
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 13,
+                      color: const Color(0xFF536780),
+                      height: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 22),
+                  SizedBox(
+                    width: double.infinity,
+                    height: 48,
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF1258C7),
+                        foregroundColor: Colors.white,
+                        elevation: 0,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                      ),
+                      child: Text(
+                        'Mengerti, Lanjut ke Login',
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  // Proses registrasi pengguna (mendukung jalur Akun Google maupun Email Manual).
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
 
     if (_stnkImage == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Silakan upload foto STNK terlebih dahulu.',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
-          ),
-          backgroundColor: const Color(0xFFF59E0B),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
+      _showSnackBar(
+        'Silakan upload foto STNK terlebih dahulu.',
+        backgroundColor: const Color(0xFFF59E0B),
       );
       return;
     }
 
     setState(() => _isLoading = true);
 
-    User? createdUser;
+    final bool isGoogleFlow = _connectedGoogleUser != null;
+    User? createdManualUser;
 
     try {
-      // 1. Membuat akun Firebase Authentication.
-      final credential = await _authService.register(
-        email: _emailController.text.trim(),
-        password: _passwordController.text,
-      );
+      User? activeUser;
 
-      createdUser = credential.user;
+      if (isGoogleFlow) {
+        activeUser = _connectedGoogleUser;
+      } else {
+        // 1. Membuat akun Firebase Authentication (jalur manual).
+        final credential = await _authService.register(
+          email: _emailController.text.trim(),
+          password: _passwordController.text,
+        );
+        createdManualUser = credential.user;
+        activeUser = createdManualUser;
+      }
 
-      if (createdUser == null) {
+      if (activeUser == null) {
         throw Exception('Akun gagal dibuat.');
       }
+
+      final finalEmail = (activeUser.email ?? _emailController.text).trim();
 
       // 2. Upload foto STNK ke Supabase Storage.
       final stnkPhotoPath = await _stnkStorageService.uploadStnk(
         _stnkImage!,
-        userId: createdUser.uid,
+        userId: activeUser.uid,
       );
 
-      // 3. Menyimpan profil pengguna dan path foto ke Firestore.
+      // 3. Menyimpan profil pengguna dan path foto ke Firestore (struktur tetap 100% sama).
       await FirebaseFirestore.instance
           .collection('users')
-          .doc(createdUser.uid)
+          .doc(activeUser.uid)
           .set({
-            'uid': createdUser.uid,
+            'uid': activeUser.uid,
             'name': _nameController.text.trim(),
             'vehiclePlate': _plateController.text.trim().toUpperCase(),
             'category': _role,
-            'email': _emailController.text.trim(),
+            'email': finalEmail,
             'stnkPhotoPath': stnkPhotoPath,
             'createdAt': FieldValue.serverTimestamp(),
             'stnkUploadedAt': FieldValue.serverTimestamp(),
           });
 
-      if (!mounted) return;
+      if (isGoogleFlow) {
+        // Akun Google sudah terverifikasi otomatis oleh Google -> langsung masuk Dashboard.
+        await _authService.completeClientSession(
+          uid: activeUser.uid,
+          rememberMe: true,
+        );
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Pendaftaran berhasil! Silakan login.',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
-          ),
+        if (!mounted) return;
+        _showSnackBar(
+          'Pendaftaran dengan Google berhasil!',
           backgroundColor: const Color(0xFF10B981),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
+        );
 
-      Navigator.pop(context);
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const ClientDashboardPage()),
+          (route) => false,
+        );
+      } else {
+        // Jalur manual: kirim email verifikasi ke Gmail dan tahan sesi sampai diverifikasi.
+        try {
+          await activeUser.sendEmailVerification();
+        } catch (_) {}
+
+        await _authService.logout();
+
+        if (!mounted) return;
+        await _showVerificationSentDialog(finalEmail);
+
+        if (!mounted) return;
+        Navigator.pop(context);
+      }
     } on FirebaseAuthException catch (e) {
       if (!mounted) return;
 
       String message;
-
       switch (e.code) {
         case 'email-already-in-use':
           message = 'Email ini sudah terdaftar.';
@@ -203,44 +432,17 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
           message = 'Pendaftaran gagal. Silakan coba lagi.';
       }
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            message,
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
-          ),
-          backgroundColor: const Color(0xFFEF4444),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-        ),
-      );
+      _showSnackBar(message);
     } catch (e) {
-      // Menghapus akun Auth jika proses registrasi
-      // gagal setelah akun berhasil dibuat.
-      if (createdUser != null) {
+      if (createdManualUser != null) {
         try {
-          await createdUser.delete();
-        } catch (_) {
-          // Penghapusan akun bisa gagal jika sesi tidak valid.
-        }
+          await createdManualUser.delete();
+        } catch (_) {}
       }
 
       if (!mounted) return;
-
       final errorMessage = e.toString().replaceFirst('Exception: ', '');
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
-            'Pendaftaran gagal: $errorMessage',
-            style: GoogleFonts.plusJakartaSans(fontSize: 13),
-          ),
-          backgroundColor: const Color(0xFFEF4444),
-          behavior: SnackBarBehavior.floating,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-          duration: const Duration(seconds: 4),
-        ),
-      );
+      _showSnackBar('Pendaftaran gagal: $errorMessage');
     } finally {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -250,6 +452,8 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
 
   @override
   Widget build(BuildContext context) {
+    final bool isGoogleConnected = _connectedGoogleUser != null;
+
     return Scaffold(
       backgroundColor: const Color(0xFFF7FAFD),
       body: Container(
@@ -257,10 +461,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFF8FBFF),
-              Color(0xFFEEF4FF),
-            ],
+            colors: [Color(0xFFF8FBFF), Color(0xFFEEF4FF)],
           ),
         ),
         child: SafeArea(
@@ -268,7 +469,10 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
             children: [
               // ── TOP BAR: BACK BUTTON ──
               Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 18,
+                  vertical: 10,
+                ),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: InkWell(
@@ -282,7 +486,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                         border: Border.all(color: const Color(0xFFE5EDF6)),
                         boxShadow: [
                           BoxShadow(
-                            color: const Color(0xFF1258C7).withValues(alpha: 0.08),
+                            color: const Color(
+                              0xFF1258C7,
+                            ).withValues(alpha: 0.08),
                             blurRadius: 10,
                             offset: const Offset(0, 3),
                           ),
@@ -316,7 +522,9 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1258C7).withValues(alpha: 0.12),
+                                  color: const Color(
+                                    0xFF1258C7,
+                                  ).withValues(alpha: 0.12),
                                   blurRadius: 18,
                                   offset: const Offset(0, 5),
                                 ),
@@ -356,7 +564,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 16),
                             child: Text(
-                              'Daftarkan identitas dan kendaraanmu untuk akses parkir tertib dan aman.',
+                              'Gunakan akun Gmail aktif milikmu dan lengkapi identitas kendaraan untuk akses parkir.',
                               textAlign: TextAlign.center,
                               style: GoogleFonts.plusJakartaSans(
                                 fontSize: 12.5,
@@ -372,10 +580,14 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                             decoration: BoxDecoration(
                               color: Colors.white,
                               borderRadius: BorderRadius.circular(24),
-                              border: Border.all(color: const Color(0xFFE5EDF6)),
+                              border: Border.all(
+                                color: const Color(0xFFE5EDF6),
+                              ),
                               boxShadow: [
                                 BoxShadow(
-                                  color: const Color(0xFF1258C7).withValues(alpha: 0.08),
+                                  color: const Color(
+                                    0xFF1258C7,
+                                  ).withValues(alpha: 0.08),
                                   blurRadius: 22,
                                   offset: const Offset(0, 8),
                                 ),
@@ -387,6 +599,153 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                               child: Column(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
+                                  // Tombol Cepat Pilih Akun Google dari Perangkat
+                                  if (!isGoogleConnected) ...[
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: 48,
+                                      child: OutlinedButton.icon(
+                                        onPressed:
+                                            (_isLoading || _isGoogleLoading)
+                                            ? null
+                                            : _connectWithGoogle,
+                                        icon: _isGoogleLoading
+                                            ? const SizedBox(
+                                                width: 18,
+                                                height: 18,
+                                                child:
+                                                    CircularProgressIndicator(
+                                                      strokeWidth: 2.2,
+                                                      color: Color(0xFF1258C7),
+                                                    ),
+                                              )
+                                            : const Icon(
+                                                Icons.g_mobiledata_rounded,
+                                                size: 28,
+                                                color: Color(0xFF1258C7),
+                                              ),
+                                        label: Text(
+                                          'Pilih Akun Gmail dari Perangkat',
+                                          style: GoogleFonts.plusJakartaSans(
+                                            fontSize: 13,
+                                            fontWeight: FontWeight.w600,
+                                            color: const Color(0xFF0C223E),
+                                          ),
+                                        ),
+                                        style: OutlinedButton.styleFrom(
+                                          backgroundColor: const Color(
+                                            0xFFF8FBFF,
+                                          ),
+                                          side: const BorderSide(
+                                            color: Color(0xFFCBD5E1),
+                                          ),
+                                          shape: RoundedRectangleBorder(
+                                            borderRadius: BorderRadius.circular(
+                                              30,
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 16),
+                                    Row(
+                                      children: [
+                                        const Expanded(
+                                          child: Divider(
+                                            color: Color(0xFFE5EDF6),
+                                          ),
+                                        ),
+                                        Padding(
+                                          padding: const EdgeInsets.symmetric(
+                                            horizontal: 10,
+                                          ),
+                                          child: Text(
+                                            'atau isi manual',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11.5,
+                                              color: const Color(0xFF94A3B8),
+                                            ),
+                                          ),
+                                        ),
+                                        const Expanded(
+                                          child: Divider(
+                                            color: Color(0xFFE5EDF6),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    const SizedBox(height: 18),
+                                  ] else ...[
+                                    Container(
+                                      padding: const EdgeInsets.all(14),
+                                      decoration: BoxDecoration(
+                                        color: const Color(0xFFECFDF5),
+                                        borderRadius: BorderRadius.circular(16),
+                                        border: Border.all(
+                                          color: const Color(0xFFA7F3D0),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          const Icon(
+                                            Icons.verified_user_rounded,
+                                            color: Color(0xFF059669),
+                                            size: 22,
+                                          ),
+                                          const SizedBox(width: 10),
+                                          Expanded(
+                                            child: Column(
+                                              crossAxisAlignment:
+                                                  CrossAxisAlignment.start,
+                                              children: [
+                                                Text(
+                                                  'Akun Gmail Terhubung',
+                                                  style:
+                                                      GoogleFonts.plusJakartaSans(
+                                                        fontSize: 12,
+                                                        fontWeight:
+                                                            FontWeight.w700,
+                                                        color: const Color(
+                                                          0xFF065F46,
+                                                        ),
+                                                      ),
+                                                ),
+                                                Text(
+                                                  _connectedGoogleUser?.email ??
+                                                      '',
+                                                  style:
+                                                      GoogleFonts.plusJakartaSans(
+                                                        fontSize: 12,
+                                                        color: const Color(
+                                                          0xFF047857,
+                                                        ),
+                                                      ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                          TextButton(
+                                            onPressed: _isLoading
+                                                ? null
+                                                : _disconnectGoogleAccount,
+                                            child: Text(
+                                              'Ganti',
+                                              style:
+                                                  GoogleFonts.plusJakartaSans(
+                                                    fontSize: 12,
+                                                    fontWeight: FontWeight.w600,
+                                                    color: const Color(
+                                                      0xFF1258C7,
+                                                    ),
+                                                  ),
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    const SizedBox(height: 18),
+                                  ],
+
                                   // Section: Informasi Pribadi & Kendaraan
                                   _buildSectionHeader(
                                     icon: Icons.badge_outlined,
@@ -398,7 +757,8 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                   _buildFieldLabel('Nama Lengkap'),
                                   TextFormField(
                                     controller: _nameController,
-                                    textCapitalization: TextCapitalization.words,
+                                    textCapitalization:
+                                        TextCapitalization.words,
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       color: const Color(0xFF0C223E),
@@ -408,7 +768,8 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                       prefixIcon: Icons.person_outline_rounded,
                                     ),
                                     validator: (value) {
-                                      if (value == null || value.trim().isEmpty) {
+                                      if (value == null ||
+                                          value.trim().isEmpty) {
                                         return 'Nama wajib diisi';
                                       }
                                       return null;
@@ -420,7 +781,8 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                   _buildFieldLabel('Nomor Plat Kendaraan'),
                                   TextFormField(
                                     controller: _plateController,
-                                    textCapitalization: TextCapitalization.characters,
+                                    textCapitalization:
+                                        TextCapitalization.characters,
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 13.5,
                                       fontWeight: FontWeight.w600,
@@ -432,7 +794,8 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                       prefixIcon: Icons.directions_car_outlined,
                                     ),
                                     validator: (value) {
-                                      if (value == null || value.trim().isEmpty) {
+                                      if (value == null ||
+                                          value.trim().isEmpty) {
                                         return 'Nomor plat wajib diisi';
                                       }
                                       return null;
@@ -479,97 +842,115 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                   // Upload STNK
                                   _buildFieldLabel('Foto STNK Kendaraan'),
                                   _buildStnkUploadCard(),
-                                  const SizedBox(height: 20),
 
-                                  // Section: Akun Login
-                                  _buildSectionHeader(
-                                    icon: Icons.shield_outlined,
-                                    title: 'Keamanan Akun',
-                                  ),
-                                  const SizedBox(height: 16),
+                                  // Bagian Email & Password hanya tampil jika daftar manual
+                                  if (!isGoogleConnected) ...[
+                                    const SizedBox(height: 20),
+                                    _buildSectionHeader(
+                                      icon: Icons.shield_outlined,
+                                      title: 'Keamanan & Verifikasi Email',
+                                    ),
+                                    const SizedBox(height: 16),
 
-                                  // Email
-                                  _buildFieldLabel('Email Aktif'),
-                                  TextFormField(
-                                    controller: _emailController,
-                                    keyboardType: TextInputType.emailAddress,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 13.5,
-                                      color: const Color(0xFF0C223E),
+                                    // Email
+                                    _buildFieldLabel(
+                                      'Email Gmail / Kampus Aktif',
                                     ),
-                                    decoration: _inputDecoration(
-                                      hintText: 'nama@email.com',
-                                      prefixIcon: Icons.alternate_email_rounded,
+                                    TextFormField(
+                                      controller: _emailController,
+                                      keyboardType: TextInputType.emailAddress,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 13.5,
+                                        color: const Color(0xFF0C223E),
+                                      ),
+                                      decoration: _inputDecoration(
+                                        hintText: 'nama@gmail.com',
+                                        prefixIcon:
+                                            Icons.alternate_email_rounded,
+                                      ),
+                                      validator: (value) {
+                                        final email = value?.trim() ?? '';
+                                        if (email.isEmpty) {
+                                          return 'Email wajib diisi';
+                                        }
+                                        if (!RegExp(
+                                          r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                                        ).hasMatch(email)) {
+                                          return 'Format email tidak valid';
+                                        }
+                                        if (!_isTrustedEmailDomain(email)) {
+                                          return 'Gunakan email Gmail (@gmail.com) atau kampus aktif';
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                    validator: (value) {
-                                      final email = value?.trim() ?? '';
-                                      if (email.isEmpty) {
-                                        return 'Email wajib diisi';
-                                      }
-                                      if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                                          .hasMatch(email)) {
-                                        return 'Format email tidak valid';
-                                      }
-                                      return null;
-                                    },
-                                  ),
-                                  const SizedBox(height: 16),
+                                    const SizedBox(height: 16),
 
-                                  // Password
-                                  _buildFieldLabel('Password'),
-                                  TextFormField(
-                                    controller: _passwordController,
-                                    obscureText: _hidePassword,
-                                    style: GoogleFonts.plusJakartaSans(
-                                      fontSize: 13.5,
-                                      color: const Color(0xFF0C223E),
-                                    ),
-                                    decoration: _inputDecoration(
-                                      hintText: 'Minimal 6 karakter',
-                                      prefixIcon: Icons.lock_outline_rounded,
-                                      suffixIcon: IconButton(
-                                        onPressed: _isLoading
-                                            ? null
-                                            : () {
-                                                setState(() {
-                                                  _hidePassword = !_hidePassword;
-                                                });
-                                              },
-                                        icon: Icon(
-                                          _hidePassword
-                                              ? Icons.visibility_off_outlined
-                                              : Icons.visibility_outlined,
-                                          color: const Color(0xFF6B7280),
-                                          size: 20,
+                                    // Password
+                                    _buildFieldLabel('Password'),
+                                    TextFormField(
+                                      controller: _passwordController,
+                                      obscureText: _hidePassword,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 13.5,
+                                        color: const Color(0xFF0C223E),
+                                      ),
+                                      decoration: _inputDecoration(
+                                        hintText: 'Minimal 6 karakter',
+                                        prefixIcon: Icons.lock_outline_rounded,
+                                        suffixIcon: IconButton(
+                                          onPressed: _isLoading
+                                              ? null
+                                              : () {
+                                                  setState(() {
+                                                    _hidePassword =
+                                                        !_hidePassword;
+                                                  });
+                                                },
+                                          icon: Icon(
+                                            _hidePassword
+                                                ? Icons.visibility_off_outlined
+                                                : Icons.visibility_outlined,
+                                            color: const Color(0xFF6B7280),
+                                            size: 20,
+                                          ),
                                         ),
                                       ),
+                                      validator: (value) {
+                                        if (value == null || value.isEmpty) {
+                                          return 'Password wajib diisi';
+                                        }
+                                        if (value.length < 6) {
+                                          return 'Password minimal 6 karakter';
+                                        }
+                                        return null;
+                                      },
                                     ),
-                                    validator: (value) {
-                                      if (value == null || value.isEmpty) {
-                                        return 'Password wajib diisi';
-                                      }
-                                      if (value.length < 6) {
-                                        return 'Password minimal 6 karakter';
-                                      }
-                                      return null;
-                                    },
-                                  ),
+                                  ],
                                   const SizedBox(height: 26),
 
-                                  // Tombol Registrasi (Pill Button style)
+                                  // Tombol Registrasi
                                   SizedBox(
                                     width: double.infinity,
                                     height: 52,
                                     child: ElevatedButton(
-                                      onPressed: _isLoading ? null : _register,
+                                      onPressed:
+                                          (_isLoading || _isGoogleLoading)
+                                          ? null
+                                          : _register,
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: const Color(0xFF1258C7),
+                                        backgroundColor: const Color(
+                                          0xFF1258C7,
+                                        ),
                                         foregroundColor: Colors.white,
                                         elevation: 4,
-                                        shadowColor: const Color(0xFF1258C7)
-                                            .withValues(alpha: 0.35),
+                                        shadowColor: const Color(
+                                          0xFF1258C7,
+                                        ).withValues(alpha: 0.35),
                                         shape: RoundedRectangleBorder(
-                                          borderRadius: BorderRadius.circular(30),
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
                                         ),
                                       ),
                                       child: _isLoading
@@ -586,16 +967,21 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                                   MainAxisAlignment.center,
                                               children: [
                                                 const Icon(
-                                                  Icons.person_add_alt_1_rounded,
+                                                  Icons
+                                                      .person_add_alt_1_rounded,
                                                   size: 20,
                                                 ),
                                                 const SizedBox(width: 10),
                                                 Text(
-                                                  'Daftar Sekarang',
-                                                  style: GoogleFonts.plusJakartaSans(
-                                                    fontSize: 15,
-                                                    fontWeight: FontWeight.w600,
-                                                  ),
+                                                  isGoogleConnected
+                                                      ? 'Selesaikan Pendaftaran'
+                                                      : 'Daftar Sekarang',
+                                                  style:
+                                                      GoogleFonts.plusJakartaSans(
+                                                        fontSize: 15,
+                                                        fontWeight:
+                                                            FontWeight.w600,
+                                                      ),
                                                 ),
                                               ],
                                             ),
@@ -659,10 +1045,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
     );
   }
 
-  Widget _buildSectionHeader({
-    required IconData icon,
-    required String title,
-  }) {
+  Widget _buildSectionHeader({required IconData icon, required String title}) {
     return Row(
       children: [
         Container(
@@ -671,11 +1054,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
             color: const Color(0xFF1258C7).withValues(alpha: 0.10),
             borderRadius: BorderRadius.circular(8),
           ),
-          child: Icon(
-            icon,
-            size: 16,
-            color: const Color(0xFF1258C7),
-          ),
+          child: Icon(icon, size: 16, color: const Color(0xFF1258C7)),
         ),
         const SizedBox(width: 8),
         Text(
@@ -850,7 +1229,10 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(20),
                 ),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 8,
+                ),
               ),
             ),
           ],
@@ -872,11 +1254,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
       ),
       filled: true,
       fillColor: const Color(0xFFF8FBFF),
-      prefixIcon: Icon(
-        prefixIcon,
-        color: const Color(0xFF1258C7),
-        size: 20,
-      ),
+      prefixIcon: Icon(prefixIcon, color: const Color(0xFF1258C7), size: 20),
       suffixIcon: suffixIcon,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
       border: OutlineInputBorder(

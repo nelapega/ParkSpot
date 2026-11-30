@@ -1,3 +1,4 @@
+import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -22,6 +23,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
   bool _hidePassword = true;
   bool _rememberMe = true;
   bool _isLoading = false;
+  bool _isGoogleLoading = false;
 
   @override
   void dispose() {
@@ -30,17 +32,207 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
     super.dispose();
   }
 
+  void _showSnackBar(String message, {bool isError = false}) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          message,
+          style: GoogleFonts.plusJakartaSans(fontSize: 13),
+        ),
+        backgroundColor: isError
+            ? const Color(0xFFEF4444)
+            : const Color(0xFF10B981),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+  }
+
+  Future<void> _showUnverifiedEmailDialog(User user) async {
+    bool isResending = false;
+
+    await showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return StatefulBuilder(
+          builder: (context, setDialogState) {
+            return Dialog(
+              backgroundColor: Colors.white,
+              surfaceTintColor: Colors.transparent,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 400),
+                child: Padding(
+                  padding: const EdgeInsets.all(24),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(14),
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFFEF3C7),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.mark_email_unread_outlined,
+                          color: Color(0xFFD97706),
+                          size: 32,
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        'Email Belum Diverifikasi',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: const Color(0xFF0C223E),
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        'Silakan buka kotak masuk Gmail (${user.email}) dan klik tautan verifikasi sebelum masuk ke aplikasi.',
+                        textAlign: TextAlign.center,
+                        style: GoogleFonts.plusJakartaSans(
+                          fontSize: 12.5,
+                          color: const Color(0xFF536780),
+                          height: 1.45,
+                        ),
+                      ),
+                      const SizedBox(height: 20),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: OutlinedButton(
+                              onPressed: isResending
+                                  ? null
+                                  : () async {
+                                      setDialogState(() => isResending = true);
+                                      try {
+                                        await _authService
+                                            .sendVerificationEmailToCurrentUser();
+                                        if (!mounted) return;
+                                        _showSnackBar(
+                                          'Tautan verifikasi baru telah dikirim ke ${user.email}.',
+                                        );
+                                      } catch (_) {
+                                        if (!mounted) return;
+                                        _showSnackBar(
+                                          'Tunggu sebentar sebelum mengirim ulang.',
+                                          isError: true,
+                                        );
+                                      } finally {
+                                        if (dialogContext.mounted) {
+                                          setDialogState(
+                                            () => isResending = false,
+                                          );
+                                        }
+                                      }
+                                    },
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF1258C7),
+                                side: const BorderSide(
+                                  color: Color(0xFF1258C7),
+                                ),
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                              ),
+                              child: isResending
+                                  ? const SizedBox(
+                                      width: 16,
+                                      height: 16,
+                                      child: CircularProgressIndicator(
+                                        strokeWidth: 2,
+                                        color: Color(0xFF1258C7),
+                                      ),
+                                    )
+                                  : Text(
+                                      'Kirim Ulang',
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 13,
+                                        fontWeight: FontWeight.w600,
+                                      ),
+                                    ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: ElevatedButton(
+                              onPressed: isResending
+                                  ? null
+                                  : () => Navigator.of(dialogContext).pop(),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF1258C7),
+                                foregroundColor: Colors.white,
+                                elevation: 0,
+                                padding: const EdgeInsets.symmetric(
+                                  vertical: 12,
+                                ),
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(30),
+                                ),
+                              ),
+                              child: Text(
+                                'Tutup',
+                                style: GoogleFonts.plusJakartaSans(
+                                  fontSize: 13,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   Future<void> _login() async {
     if (!_formKey.currentState!.validate()) return;
 
     setState(() => _isLoading = true);
 
     try {
-      await _authService.login(
+      final credential = await _authService.login(
         email: _emailController.text,
         password: _passwordController.text,
         rememberMe: _rememberMe,
       );
+
+      final user = credential.user;
+      if (user != null) {
+        await user.reload();
+        final refreshedUser = FirebaseAuth.instance.currentUser;
+        final createdAt = refreshedUser?.metadata.creationTime;
+
+        // Wajib verifikasi email untuk akun baru yang dibuat mulai 30 Nov 2026,
+        // sementara akun lama tetap aman dan bisa masuk seperti biasa.
+        final bool isNewAccount =
+            createdAt != null && createdAt.isAfter(DateTime(2026, 11, 30));
+
+        if (refreshedUser != null &&
+            !refreshedUser.emailVerified &&
+            isNewAccount) {
+          if (!mounted) return;
+          await _showUnverifiedEmailDialog(refreshedUser);
+          await _authService.logout();
+          return;
+        }
+      }
 
       if (!mounted) return;
 
@@ -53,7 +245,6 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
       if (!mounted) return;
 
       String message;
-
       switch (e.code) {
         case 'invalid-credential':
         case 'wrong-password':
@@ -84,20 +275,71 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
     }
   }
 
-  void _showSnackBar(String message, {bool isError = false}) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          message,
-          style: GoogleFonts.plusJakartaSans(fontSize: 13),
-        ),
-        backgroundColor: isError
-            ? const Color(0xFFEF4444)
-            : const Color(0xFF10B981),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-      ),
-    );
+  Future<void> _loginWithGoogle() async {
+    if (_isLoading || _isGoogleLoading) return;
+
+    setState(() => _isGoogleLoading = true);
+
+    try {
+      final credential = await _authService.signInWithGoogle(
+        rememberMe: _rememberMe,
+      );
+      final user = credential.user;
+
+      if (user == null) {
+        throw Exception('Gagal mengambil akun Google.');
+      }
+
+      final userDoc = await FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid)
+          .get();
+
+      if (!mounted) return;
+
+      // Jika akun Gmail sudah punya profil & STNK lengkap -> langsung ke Dashboard.
+      if (userDoc.exists &&
+          (userDoc.data()?['stnkPhotoPath'] ?? '').toString().isNotEmpty) {
+        await _authService.completeClientSession(
+          uid: user.uid,
+          rememberMe: _rememberMe,
+        );
+
+        if (!mounted) return;
+        Navigator.pushAndRemoveUntil(
+          context,
+          MaterialPageRoute(builder: (context) => const ClientDashboardPage()),
+          (route) => false,
+        );
+      } else {
+        // Jika belum pernah daftar di ParkSpot -> arahkan melengkapi plat & STNK.
+        _showSnackBar(
+          'Akun Gmail terhubung. Lengkapi data plat kendaraan & STNK terlebih dahulu.',
+        );
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (context) => ClientRegisterPage(initialGoogleUser: user),
+          ),
+        );
+      }
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      if (e.code == 'popup-closed-by-user' || e.code == 'canceled') {
+        return;
+      }
+      _showSnackBar('Login Google gagal (${e.code}).', isError: true);
+    } catch (e) {
+      if (!mounted) return;
+      final msg = e.toString().replaceFirst('Exception: ', '');
+      if (!msg.toLowerCase().contains('cancel')) {
+        _showSnackBar('Login Google gagal: $msg', isError: true);
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isGoogleLoading = false);
+      }
+    }
   }
 
   Future<void> _showForgotPasswordDialog() async {
@@ -238,7 +480,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                             color: const Color(0xFF0C223E),
                           ),
                           decoration: _inputDecoration(
-                            hintText: 'nama@email.com',
+                            hintText: 'nama@gmail.com',
                             prefixIcon: Icons.alternate_email_rounded,
                           ),
                           validator: (value) {
@@ -509,7 +751,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                       color: const Color(0xFF0C223E),
                                     ),
                                     decoration: _inputDecoration(
-                                      hintText: 'nama@email.com',
+                                      hintText: 'nama@gmail.com',
                                       prefixIcon: Icons.alternate_email_rounded,
                                     ),
                                     validator: (value) {
@@ -568,7 +810,8 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                     children: [
                                       Expanded(
                                         child: InkWell(
-                                          onTap: _isLoading
+                                          onTap:
+                                              (_isLoading || _isGoogleLoading)
                                               ? null
                                               : () {
                                                   setState(() {
@@ -589,7 +832,9 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                                   height: 20,
                                                   child: Checkbox(
                                                     value: _rememberMe,
-                                                    onChanged: _isLoading
+                                                    onChanged:
+                                                        (_isLoading ||
+                                                            _isGoogleLoading)
                                                         ? null
                                                         : (value) {
                                                             setState(() {
@@ -636,7 +881,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                       ),
                                       const SizedBox(width: 8),
                                       GestureDetector(
-                                        onTap: _isLoading
+                                        onTap: (_isLoading || _isGoogleLoading)
                                             ? null
                                             : _showForgotPasswordDialog,
                                         child: Padding(
@@ -662,7 +907,10 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                     width: double.infinity,
                                     height: 52,
                                     child: ElevatedButton(
-                                      onPressed: _isLoading ? null : _login,
+                                      onPressed:
+                                          (_isLoading || _isGoogleLoading)
+                                          ? null
+                                          : _login,
                                       style: ElevatedButton.styleFrom(
                                         backgroundColor: const Color(
                                           0xFF1258C7,
@@ -709,6 +957,54 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                             ),
                                     ),
                                   ),
+                                  const SizedBox(height: 14),
+
+                                  // Tombol Masuk dengan Google
+                                  SizedBox(
+                                    width: double.infinity,
+                                    height: 48,
+                                    child: OutlinedButton.icon(
+                                      onPressed:
+                                          (_isLoading || _isGoogleLoading)
+                                          ? null
+                                          : _loginWithGoogle,
+                                      icon: _isGoogleLoading
+                                          ? const SizedBox(
+                                              width: 18,
+                                              height: 18,
+                                              child: CircularProgressIndicator(
+                                                strokeWidth: 2.2,
+                                                color: Color(0xFF1258C7),
+                                              ),
+                                            )
+                                          : const Icon(
+                                              Icons.g_mobiledata_rounded,
+                                              size: 28,
+                                              color: Color(0xFF1258C7),
+                                            ),
+                                      label: Text(
+                                        'Masuk dengan Google',
+                                        style: GoogleFonts.plusJakartaSans(
+                                          fontSize: 13.5,
+                                          fontWeight: FontWeight.w600,
+                                          color: const Color(0xFF0C223E),
+                                        ),
+                                      ),
+                                      style: OutlinedButton.styleFrom(
+                                        backgroundColor: const Color(
+                                          0xFFF8FBFF,
+                                        ),
+                                        side: const BorderSide(
+                                          color: Color(0xFFCBD5E1),
+                                        ),
+                                        shape: RoundedRectangleBorder(
+                                          borderRadius: BorderRadius.circular(
+                                            30,
+                                          ),
+                                        ),
+                                      ),
+                                    ),
+                                  ),
                                   const SizedBox(height: 18),
 
                                   // Belum punya akun? Daftar
@@ -723,7 +1019,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                         ),
                                       ),
                                       GestureDetector(
-                                        onTap: _isLoading
+                                        onTap: (_isLoading || _isGoogleLoading)
                                             ? null
                                             : () {
                                                 Navigator.push(

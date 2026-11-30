@@ -26,7 +26,7 @@ class AuthService {
   // Mengambil pengguna yang sedang login.
   User? get currentUser => _auth.currentUser;
 
-  // Mendaftar akun menggunakan email dan password.
+  // Mendaftar akun manual menggunakan email dan password.
   Future<UserCredential> register({
     required String email,
     required String password,
@@ -37,21 +37,47 @@ class AuthService {
       } catch (_) {}
     }
 
-    final credential = await _auth.createUserWithEmailAndPassword(
+    return await _auth.createUserWithEmailAndPassword(
       email: email.trim(),
       password: password,
     );
-
-    await _saveSessionMetadata(
-      uid: credential.user?.uid,
-      rememberMe: true,
-      role: 'client',
-    );
-
-    return credential;
   }
 
-  // Login menggunakan email dan password.
+  // Masuk / memilih akun Gmail yang sudah login di perangkat atau browser pengguna.
+  Future<UserCredential> signInWithGoogle({bool rememberMe = true}) async {
+    if (kIsWeb) {
+      try {
+        await _auth.setPersistence(
+          rememberMe ? Persistence.LOCAL : Persistence.SESSION,
+        );
+      } catch (_) {}
+    }
+
+    final googleProvider = GoogleAuthProvider()
+      ..addScope('email')
+      ..addScope('profile')
+      ..setCustomParameters({'prompt': 'select_account'});
+
+    if (kIsWeb) {
+      return await _auth.signInWithPopup(googleProvider);
+    } else {
+      return await _auth.signInWithProvider(googleProvider);
+    }
+  }
+
+  // Menyimpan metadata sesi lokal setelah profil Firestore & STNK dipastikan lengkap.
+  Future<void> completeClientSession({
+    required String uid,
+    bool rememberMe = true,
+  }) async {
+    await _saveSessionMetadata(
+      uid: uid,
+      rememberMe: rememberMe,
+      role: 'client',
+    );
+  }
+
+  // Login manual menggunakan email dan password.
   Future<UserCredential> login({
     required String email,
     required String password,
@@ -80,9 +106,17 @@ class AuthService {
     return credential;
   }
 
-  // Mengirim tautan reset password ke email pengguna (hanya via Firebase Auth, tanpa mengubah database).
+  // Mengirim tautan reset password ke email pengguna.
   Future<void> sendPasswordResetEmail({required String email}) async {
     await _auth.sendPasswordResetEmail(email: email.trim());
+  }
+
+  // Mengirim ulang tautan verifikasi email ke Gmail pengguna.
+  Future<void> sendVerificationEmailToCurrentUser() async {
+    final user = _auth.currentUser;
+    if (user != null && !user.emailVerified) {
+      await user.sendEmailVerification();
+    }
   }
 
   // Menyimpan preferensi sesi & stempel waktu aktivitas terakhir.
@@ -138,7 +172,12 @@ class AuthService {
             .collection('users')
             .doc(user.uid)
             .get();
-        if (userDoc.exists && userDoc.data()?['role'] != 'admin') {
+        if (!userDoc.exists) {
+          // Akun Google yang belum menyelesaikan form plat & STNK dikembalikan ke Welcome.
+          await logout();
+          return const SessionCheckResult(route: SessionRoute.welcome);
+        }
+        if (userDoc.data()?['role'] != 'admin') {
           savedRole = 'client';
         } else {
           savedRole = 'admin';
