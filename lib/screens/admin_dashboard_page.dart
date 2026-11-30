@@ -19,6 +19,12 @@ class AdminDashboardPage extends StatefulWidget {
 class _AdminDashboardPageState extends State<AdminDashboardPage> {
   int _selectedIndex = 0;
 
+  Map _readDocData(DocumentSnapshot? doc) {
+    final raw = doc?.data();
+    if (raw is Map) return raw;
+    return const {};
+  }
+
   // =====================================
   // NAVIGASI UTAMA
   // =====================================
@@ -138,7 +144,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   // =====================================
 
   Widget _buildDashboard() {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    return StreamBuilder(
       stream: FirebaseFirestore.instance
           .collection('parking_locations')
           .snapshots(),
@@ -167,7 +173,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
         final puCapacity = _readInt(puData?['capacity']);
         final puOccupied = _readInt(puData?['occupied']);
 
-        return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+        return StreamBuilder(
           stream: FirebaseFirestore.instance
               .collection('parking_transactions')
               .snapshots(),
@@ -222,12 +228,10 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
               );
             }
 
-            recentActivities.sort(
-              (a, b) => b.eventTime.compareTo(a.eventTime),
-            );
+            recentActivities.sort((a, b) => b.eventTime.compareTo(a.eventTime));
             final latestActivities = recentActivities.take(3).toList();
 
-            return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+            return StreamBuilder(
               stream: FirebaseFirestore.instance
                   .collection('app_settings')
                   .doc('parking')
@@ -240,7 +244,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                   );
                 }
 
-                final settings = settingsSnapshot.data?.data() ?? {};
+                final settings = _readDocData(settingsSnapshot.data);
                 final notificationsEnabled =
                     settings['notificationsEnabled'] as bool? ?? true;
                 final fullParkingLimit =
@@ -265,6 +269,18 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     );
   }
 
+  bool _reachesLimit({
+    required int capacity,
+    required int occupied,
+    required int available,
+    required String fullParkingLimit,
+  }) {
+    if (capacity <= 0) return false;
+    if (fullParkingLimit == '5 slot') return available <= 5;
+    if (fullParkingLimit == '5%') return occupied / capacity >= 0.95;
+    return occupied / capacity >= 0.90;
+  }
+
   // =====================================
   // ISI DASHBOARD
   // =====================================
@@ -287,18 +303,23 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
     final totalOccupied = ictOccupied + puOccupied;
     final totalAvailable = ictAvailable + puAvailable;
 
-    final bool reachesParkingLimit;
-    if (ictCapacity <= 0) {
-      reachesParkingLimit = false;
-    } else if (fullParkingLimit == '5 slot') {
-      reachesParkingLimit = ictAvailable <= 5;
-    } else if (fullParkingLimit == '5%') {
-      reachesParkingLimit = ictOccupied / ictCapacity >= 0.95;
-    } else {
-      reachesParkingLimit = ictOccupied / ictCapacity >= 0.90;
-    }
+    final isIctAlmostFull =
+        notificationsEnabled &&
+        _reachesLimit(
+          capacity: ictCapacity,
+          occupied: ictOccupied,
+          available: ictAvailable,
+          fullParkingLimit: fullParkingLimit,
+        );
 
-    final isIctAlmostFull = notificationsEnabled && reachesParkingLimit;
+    final isPuAlmostFull =
+        notificationsEnabled &&
+        _reachesLimit(
+          capacity: puCapacity,
+          occupied: puOccupied,
+          available: puAvailable,
+          fullParkingLimit: fullParkingLimit,
+        );
 
     return RefreshIndicator(
       onRefresh: () async {
@@ -322,10 +343,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     gradient: LinearGradient(
                       begin: Alignment.topCenter,
                       end: Alignment.bottomCenter,
-                      colors: [
-                        Color(0xFF0C48BC),
-                        Color(0xFF1258C7),
-                      ],
+                      colors: [Color(0xFF0C48BC), Color(0xFF1258C7)],
                     ),
                     borderRadius: BorderRadius.vertical(
                       bottom: Radius.circular(28),
@@ -378,7 +396,9 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                       border: Border.all(color: const Color(0xFFE8EEF8)),
                       boxShadow: [
                         BoxShadow(
-                          color: const Color(0xFF0C223E).withValues(alpha: 0.08),
+                          color: const Color(
+                            0xFF0C223E,
+                          ).withValues(alpha: 0.08),
                           blurRadius: 18,
                           offset: const Offset(0, 6),
                         ),
@@ -464,12 +484,30 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                     FadeSlideIn(
                       delay: const Duration(milliseconds: 60),
                       child: _buildAlmostFullAlert(
+                        locationCode: 'ICT',
+                        locationName: 'Parkiran ICT',
                         occupied: ictOccupied,
                         capacity: ictCapacity,
                       ),
                     ),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 14),
                   ],
+
+                  if (isPuAlmostFull) ...[
+                    FadeSlideIn(
+                      delay: const Duration(milliseconds: 90),
+                      child: _buildAlmostFullAlert(
+                        locationCode: 'PU',
+                        locationName: 'Parkiran PU',
+                        occupied: puOccupied,
+                        capacity: puCapacity,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                  ],
+
+                  if (isIctAlmostFull || isPuAlmostFull)
+                    const SizedBox(height: 6),
 
                   // ── 2. AKSES CEPAT (3 TOMBOL PINTASAN) ──
                   Text(
@@ -572,6 +610,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                             capacity: ictCapacity,
                             occupied: ictOccupied,
                             exists: ictExists,
+                            fullParkingLimit: fullParkingLimit,
                           ),
                         ),
                       ),
@@ -591,6 +630,7 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                             capacity: puCapacity,
                             occupied: puOccupied,
                             exists: puExists,
+                            fullParkingLimit: fullParkingLimit,
                           ),
                         ),
                       ),
@@ -741,19 +781,27 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
   }
 
   // =====================================
-  // PERINGATAN PARKIRAN HAMPIR PENUH
+  // PERINGATAN PARKIRAN PENUH / HAMPIR PENUH
   // =====================================
 
-  Widget _buildAlmostFullAlert({required int occupied, required int capacity}) {
+  Widget _buildAlmostFullAlert({
+    required String locationCode,
+    required String locationName,
+    required int occupied,
+    required int capacity,
+  }) {
     final available = (capacity - occupied).clamp(0, capacity).toInt();
+    final isFull = available <= 0;
 
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF4E5),
+        color: isFull ? const Color(0xFFFEF2F2) : const Color(0xFFFFF4E5),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFFDCA8)),
+        border: Border.all(
+          color: isFull ? const Color(0xFFFECACA) : const Color(0xFFFFDCA8),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -764,21 +812,29 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 width: 42,
                 height: 42,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFE3B5),
+                  color: isFull
+                      ? const Color(0xFFFEE2E2)
+                      : const Color(0xFFFFE3B5),
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.warning_amber_rounded,
-                  color: Color(0xFFB66A00),
+                  color: isFull
+                      ? const Color(0xFFDC2626)
+                      : const Color(0xFFB66A00),
                   size: 25,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Text(
-                  'Parkiran ICT Hampir Penuh!',
+                  isFull
+                      ? '$locationName Penuh!'
+                      : '$locationName Hampir Penuh!',
                   style: TextStyle(
-                    color: Color(0xFF805000),
+                    color: isFull
+                        ? const Color(0xFF991B1B)
+                        : const Color(0xFF805000),
                     fontWeight: FontWeight.w700,
                     fontSize: 14,
                   ),
@@ -788,11 +844,13 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
           ),
           const SizedBox(height: 12),
           Text(
-            'Kapasitas parkir telah terisi '
-            '${(occupied / capacity * 100).round()}%. '
-            'Tersisa $available slot parkir.',
-            style: const TextStyle(
-              color: Color(0xFF805000),
+            isFull
+                ? 'Kapasitas parkir telah terisi 100%. Tidak ada slot parkir tersisa.'
+                : 'Kapasitas parkir telah terisi '
+                      '${(occupied / capacity * 100).round()}%. '
+                      'Tersisa $available slot parkir.',
+            style: TextStyle(
+              color: isFull ? const Color(0xFF991B1B) : const Color(0xFF805000),
               fontSize: 12,
               height: 1.5,
             ),
@@ -805,16 +863,17 @@ class _AdminDashboardPageState extends State<AdminDashboardPage> {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
-                    builder: (_) => const AdminMonitoringPage(
-                      initialLocation: 'ICT',
-                    ),
+                    builder: (_) =>
+                        AdminMonitoringPage(initialLocation: locationCode),
                   ),
                 );
               },
               icon: const Icon(Icons.visibility_outlined, size: 17),
               label: const Text('Lihat Monitoring'),
               style: TextButton.styleFrom(
-                foregroundColor: const Color(0xFFB66A00),
+                foregroundColor: isFull
+                    ? const Color(0xFFDC2626)
+                    : const Color(0xFFB66A00),
               ),
             ),
           ),
@@ -981,12 +1040,14 @@ class _CompactParkingLocationCard extends StatelessWidget {
   final int capacity;
   final int occupied;
   final bool exists;
+  final String fullParkingLimit;
 
   const _CompactParkingLocationCard({
     required this.name,
     required this.capacity,
     required this.occupied,
     required this.exists,
+    required this.fullParkingLimit,
   });
 
   @override
@@ -998,23 +1059,41 @@ class _CompactParkingLocationCard extends StatelessWidget {
     final remainingRatio = capacity > 0
         ? (available / capacity).clamp(0.0, 1.0)
         : 0.0;
-    final almostFull = capacity > 0 && (ratio >= 0.9 || available <= 5);
+
+    final bool isFull = capacity > 0 && available <= 0;
+    final bool almostFull;
+    if (capacity <= 0 || isFull) {
+      almostFull = false;
+    } else if (fullParkingLimit == '5 slot') {
+      almostFull = available <= 5;
+    } else if (fullParkingLimit == '5%') {
+      almostFull = ratio >= 0.95;
+    } else {
+      almostFull = ratio >= 0.90;
+    }
+
     final hasData = exists && capacity > 0;
 
     final statusColor = !hasData
         ? AppTheme.muted
+        : isFull
+        ? const Color(0xFFDC2626)
         : almostFull
         ? Colors.deepOrange
         : const Color(0xFF16A34A);
 
     final statusBackground = !hasData
         ? const Color(0xFFF1F5F9)
+        : isFull
+        ? const Color(0xFFFEE2E2)
         : almostFull
         ? const Color(0xFFFFF0E7)
         : const Color(0xFFE6F7EF);
 
     final statusText = !hasData
         ? 'Kosong'
+        : isFull
+        ? 'Penuh'
         : almostFull
         ? 'Hampir Penuh'
         : 'Normal';
@@ -1052,10 +1131,7 @@ class _CompactParkingLocationCard extends StatelessWidget {
               ),
               const SizedBox(width: 6),
               Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 3,
-                ),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(
                   color: statusBackground,
                   borderRadius: BorderRadius.circular(999),
@@ -1120,7 +1196,11 @@ class _CompactParkingLocationCard extends StatelessWidget {
               minHeight: 6,
               backgroundColor: const Color(0xFFE8EEF8),
               valueColor: AlwaysStoppedAnimation<Color>(
-                almostFull ? Colors.deepOrange : const Color(0xFF16A34A),
+                isFull
+                    ? const Color(0xFFDC2626)
+                    : almostFull
+                    ? Colors.deepOrange
+                    : const Color(0xFF16A34A),
               ),
             ),
           ),

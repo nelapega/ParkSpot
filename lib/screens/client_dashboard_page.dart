@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+﻿import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -20,17 +20,119 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
   final FirebaseFirestore _db = FirebaseFirestore.instance;
   final FirebaseAuth _auth = FirebaseAuth.instance;
 
-  Stream<DocumentSnapshot<Map<String, dynamic>>> _watchLocation(
-    String locationCode,
-  ) {
+  Stream<DocumentSnapshot> _watchLocation(String locationCode) {
     return _db.collection('parking_locations').doc(locationCode).snapshots();
   }
 
+  Map _readDocData(DocumentSnapshot? doc) {
+    final raw = doc?.data();
+    if (raw is Map) return raw;
+    return const {};
+  }
+
   // Membaca angka aman dari Firestore
-  int _readNumber(Map<String, dynamic> data, String key) {
+  int _readNumber(Map data, String key) {
     final value = data[key];
     if (value is num) return value.toInt();
-    return 0;
+    return int.tryParse(value?.toString() ?? '') ?? 0;
+  }
+
+  // Mengecek apakah kapasitas lokasi sudah menyentuh batas pengaturan Admin
+  bool _reachesParkingLimit({
+    required int capacity,
+    required int occupied,
+    required int available,
+    required String limitSetting,
+  }) {
+    if (capacity <= 0) return false;
+    if (limitSetting == '5 slot') return available <= 5;
+    if (limitSetting == '5%') return occupied / capacity >= 0.95;
+    return occupied / capacity >= 0.90;
+  }
+
+  // Tombol lonceng dengan titik merah otomatis saat parkiran penuh / hampir penuh
+  Widget _buildNotificationBellButton() {
+    return StreamBuilder(
+      stream: _db.collection('app_settings').doc('parking').snapshots(),
+      builder: (context, settingsSnap) {
+        final settings = _readDocData(settingsSnap.data);
+        final notificationsEnabled =
+            settings['notificationsEnabled'] as bool? ?? true;
+        final fullParkingLimit =
+            settings['fullParkingLimit'] as String? ?? '10%';
+
+        return StreamBuilder(
+          stream: _db.collection('parking_locations').snapshots(),
+          builder: (context, locSnap) {
+            bool hasAlert = false;
+
+            if (locSnap.hasData) {
+              for (final doc in locSnap.data!.docs) {
+                final data = doc.data();
+                final capacity = _readNumber(data, 'capacity');
+                final occupied = _readNumber(data, 'occupied');
+                final available = (capacity - occupied).clamp(0, capacity);
+
+                final isFull = capacity > 0 && available <= 0;
+                final isAlmostFull =
+                    !isFull &&
+                    notificationsEnabled &&
+                    _reachesParkingLimit(
+                      capacity: capacity,
+                      occupied: occupied,
+                      available: available,
+                      limitSetting: fullParkingLimit,
+                    );
+
+                if (isFull || isAlmostFull) {
+                  hasAlert = true;
+                  break;
+                }
+              }
+            }
+
+            return InkWell(
+              onTap: _showParkingNotifications,
+              borderRadius: BorderRadius.circular(20),
+              child: Stack(
+                clipBehavior: Clip.none,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      shape: BoxShape.circle,
+                    ),
+                    child: const Icon(
+                      Icons.notifications_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                  if (hasAlert)
+                    Positioned(
+                      top: 2,
+                      right: 2,
+                      child: Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFEF4444),
+                          shape: BoxShape.circle,
+                          border: Border.all(
+                            color: const Color(0xFF0F56D2),
+                            width: 1.5,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
   }
 
   // Notifikasi dialog ketersediaan slot parkir
@@ -38,93 +140,127 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
     showDialog(
       context: context,
       builder: (dialogContext) {
-        return AlertDialog(
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-          ),
-          title: Row(
-            children: [
-              Container(
-                padding: const EdgeInsets.all(6),
-                decoration: BoxDecoration(
-                  color: const Color(0xFF1258C7).withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(10),
-                ),
-                child: const Icon(
-                  Icons.notifications_active_rounded,
-                  color: Color(0xFF1258C7),
-                  size: 20,
-                ),
+        return StreamBuilder(
+          stream: _db.collection('app_settings').doc('parking').snapshots(),
+          builder: (context, settingsSnap) {
+            final settings = _readDocData(settingsSnap.data);
+            final notificationsEnabled =
+                settings['notificationsEnabled'] as bool? ?? true;
+            final fullParkingLimit =
+                settings['fullParkingLimit'] as String? ?? '10%';
+
+            return AlertDialog(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
               ),
-              const SizedBox(width: 10),
-              Text(
-                'Informasi Parkir',
-                style: GoogleFonts.plusJakartaSans(
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                  color: const Color(0xFF0C223E),
-                ),
-              ),
-            ],
-          ),
-          content: SizedBox(
-            width: 360,
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+              title: Row(
                 children: [
-                  _buildNotificationItem('ICT', 'Parkiran ICT'),
-                  const SizedBox(height: 12),
-                  _buildNotificationItem('PU', 'Parkiran PU'),
+                  Container(
+                    padding: const EdgeInsets.all(6),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF1258C7).withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: const Icon(
+                      Icons.notifications_active_rounded,
+                      color: Color(0xFF1258C7),
+                      size: 20,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Text(
+                    'Informasi Parkir',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontSize: 16,
+                      fontWeight: FontWeight.w700,
+                      color: const Color(0xFF0C223E),
+                    ),
+                  ),
                 ],
               ),
-            ),
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialogContext),
-              child: Text(
-                'Tutup',
-                style: GoogleFonts.plusJakartaSans(
-                  fontWeight: FontWeight.w600,
-                  color: const Color(0xFF1258C7),
+              content: SizedBox(
+                width: 360,
+                child: SingleChildScrollView(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _buildNotificationItem(
+                        'ICT',
+                        'Parkiran ICT',
+                        notificationsEnabled: notificationsEnabled,
+                        fullParkingLimit: fullParkingLimit,
+                      ),
+                      const SizedBox(height: 12),
+                      _buildNotificationItem(
+                        'PU',
+                        'Parkiran PU',
+                        notificationsEnabled: notificationsEnabled,
+                        fullParkingLimit: fullParkingLimit,
+                      ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-          ],
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(dialogContext),
+                  child: Text(
+                    'Tutup',
+                    style: GoogleFonts.plusJakartaSans(
+                      fontWeight: FontWeight.w600,
+                      color: const Color(0xFF1258C7),
+                    ),
+                  ),
+                ),
+              ],
+            );
+          },
         );
       },
     );
   }
 
-  Widget _buildNotificationItem(String locationCode, String fallbackName) {
-    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+  Widget _buildNotificationItem(
+    String locationCode,
+    String fallbackName, {
+    required bool notificationsEnabled,
+    required String fullParkingLimit,
+  }) {
+    return StreamBuilder(
       stream: _watchLocation(locationCode),
       builder: (context, snapshot) {
         if (!snapshot.hasData || !snapshot.data!.exists) {
           return const SizedBox.shrink();
         }
 
-        final data = snapshot.data!.data() ?? {};
+        final data = _readDocData(snapshot.data);
         final name = data['name'] as String? ?? fallbackName;
         final capacity = _readNumber(data, 'capacity');
         final occupied = _readNumber(data, 'occupied');
         final available = (capacity - occupied).clamp(0, capacity);
 
         final bool isFull = available <= 0;
-        final bool isAlmostFull = !isFull && (available <= 5 || occupied / (capacity == 0 ? 1 : capacity) >= 0.9);
+        final bool isAlmostFull =
+            !isFull &&
+            notificationsEnabled &&
+            _reachesParkingLimit(
+              capacity: capacity,
+              occupied: occupied,
+              available: available,
+              limitSetting: fullParkingLimit,
+            );
 
         final statusColor = isFull
             ? const Color(0xFFEF4444)
             : isAlmostFull
-                ? const Color(0xFFF59E0B)
-                : const Color(0xFF10B981);
+            ? const Color(0xFFF59E0B)
+            : const Color(0xFF10B981);
 
         final statusText = isFull
             ? 'PENUH'
             : isAlmostFull
-                ? 'HAMPIR PENUH'
-                : 'TERSEDIA';
+            ? 'HAMPIR PENUH'
+            : 'TERSEDIA';
 
         return Container(
           width: double.infinity,
@@ -175,11 +311,22 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
 
     final entryDate = entryTime.toDate();
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
-      'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'Mei',
+      'Jun',
+      'Jul',
+      'Ags',
+      'Sep',
+      'Okt',
+      'Nov',
+      'Des',
     ];
 
-    final dateStr = '${entryDate.day} ${months[entryDate.month - 1]} ${entryDate.year}';
+    final dateStr =
+        '${entryDate.day} ${months[entryDate.month - 1]} ${entryDate.year}';
     final entryHour = entryDate.hour.toString().padLeft(2, '0');
     final entryMinute = entryDate.minute.toString().padLeft(2, '0');
     final entryTimeStr = '$entryHour:$entryMinute';
@@ -272,7 +419,9 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
           children: [
             Icon(
               isSelected ? activeIcon : icon,
-              color: isSelected ? const Color(0xFF1258C7) : const Color(0xFF94A3B8),
+              color: isSelected
+                  ? const Color(0xFF1258C7)
+                  : const Color(0xFF94A3B8),
               size: 24,
             ),
             const SizedBox(height: 4),
@@ -281,7 +430,9 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
               style: GoogleFonts.plusJakartaSans(
                 fontSize: 11.5,
                 fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
-                color: isSelected ? const Color(0xFF1258C7) : const Color(0xFF94A3B8),
+                color: isSelected
+                    ? const Color(0xFF1258C7)
+                    : const Color(0xFF94A3B8),
               ),
             ),
           ],
@@ -311,10 +462,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [
-                      Color(0xFF0C48BC),
-                      Color(0xFF1258C7),
-                    ],
+                    colors: [Color(0xFF0C48BC), Color(0xFF1258C7)],
                   ),
                   borderRadius: BorderRadius.vertical(
                     bottom: Radius.circular(28),
@@ -333,18 +481,31 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                           children: [
                             Expanded(
                               child: user != null
-                                  ? StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-                                      stream: _db.collection('users').doc(user.uid).snapshots(),
+                                  ? StreamBuilder(
+                                      stream: _db
+                                          .collection('users')
+                                          .doc(user.uid)
+                                          .snapshots(),
                                       builder: (context, snapshot) {
                                         String displayName = 'Pengguna';
-                                        if (snapshot.hasData && snapshot.data!.exists) {
-                                          final data = snapshot.data!.data() ?? {};
-                                          final fullName = (data['name'] as String? ?? '').trim();
+                                        if (snapshot.hasData &&
+                                            snapshot.data!.exists) {
+                                          final data = _readDocData(
+                                            snapshot.data,
+                                          );
+                                          final fullName =
+                                              (data['name'] as String? ?? '')
+                                                  .trim();
                                           if (fullName.isNotEmpty) {
-                                            displayName = fullName.split(' ').first;
+                                            displayName = fullName
+                                                .split(' ')
+                                                .first;
                                           }
-                                        } else if (user.displayName != null && user.displayName!.isNotEmpty) {
-                                          displayName = user.displayName!.split(' ').first;
+                                        } else if (user.displayName != null &&
+                                            user.displayName!.isNotEmpty) {
+                                          displayName = user.displayName!
+                                              .split(' ')
+                                              .first;
                                         }
 
                                         return Text(
@@ -368,22 +529,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                                     ),
                             ),
                             const SizedBox(width: 12),
-                            InkWell(
-                              onTap: _showParkingNotifications,
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                padding: const EdgeInsets.all(8),
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withValues(alpha: 0.16),
-                                  shape: BoxShape.circle,
-                                ),
-                                child: const Icon(
-                                  Icons.notifications_rounded,
-                                  color: Colors.white,
-                                  size: 22,
-                                ),
-                              ),
-                            ),
+                            _buildNotificationBellButton(),
                           ],
                         ),
 
@@ -452,7 +598,9 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                     backgroundColor: const Color(0xFF1258C7),
                     foregroundColor: Colors.white,
                     elevation: 3,
-                    shadowColor: const Color(0xFF1258C7).withValues(alpha: 0.35),
+                    shadowColor: const Color(
+                      0xFF1258C7,
+                    ).withValues(alpha: 0.35),
                     minimumSize: const Size(double.infinity, 54),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -461,10 +609,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(
-                        Icons.qr_code_scanner_rounded,
-                        size: 22,
-                      ),
+                      const Icon(Icons.qr_code_scanner_rounded, size: 22),
                       const SizedBox(width: 10),
                       Text(
                         'Scan QR Parkir',
@@ -508,7 +653,10 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
                       },
                       borderRadius: BorderRadius.circular(8),
                       child: Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 4,
+                          vertical: 4,
+                        ),
                         child: Row(
                           children: [
                             Text(
@@ -550,144 +698,165 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
     required String locationCode,
     required String fallbackName,
   }) {
-    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
-      stream: _watchLocation(locationCode),
-      builder: (context, snapshot) {
-        int capacity = 100;
-        int occupied = 0;
-        String name = fallbackName;
+    return StreamBuilder(
+      stream: _db.collection('app_settings').doc('parking').snapshots(),
+      builder: (context, settingsSnap) {
+        final settings = _readDocData(settingsSnap.data);
+        final fullParkingLimit =
+            settings['fullParkingLimit'] as String? ?? '10%';
 
-        if (snapshot.hasData && snapshot.data!.exists) {
-          final data = snapshot.data!.data() ?? {};
-          name = data['name'] as String? ?? fallbackName;
-          capacity = _readNumber(data, 'capacity');
-          occupied = _readNumber(data, 'occupied');
-        }
+        return StreamBuilder(
+          stream: _watchLocation(locationCode),
+          builder: (context, snapshot) {
+            int capacity = 100;
+            int occupied = 0;
+            String name = fallbackName;
 
-        final safeCapacity = capacity > 0 ? capacity : 1;
-        final safeOccupied = occupied.clamp(0, safeCapacity);
-        final available = safeCapacity - safeOccupied;
-        final double ratio = available / safeCapacity;
+            if (snapshot.hasData && snapshot.data!.exists) {
+              final data = _readDocData(snapshot.data);
+              name = data['name'] as String? ?? fallbackName;
+              capacity = _readNumber(data, 'capacity');
+              occupied = _readNumber(data, 'occupied');
+            }
 
-        final bool isFull = available <= 0;
-        final bool isAlmostFull = !isFull && (available <= 5 || ratio <= 0.1);
+            final safeCapacity = capacity > 0 ? capacity : 1;
+            final safeOccupied = occupied.clamp(0, safeCapacity);
+            final available = safeCapacity - safeOccupied;
+            final double ratio = available / safeCapacity;
 
-        final badgeColor = isFull
-            ? const Color(0xFFEF4444)
-            : isAlmostFull
+            final bool isFull = available <= 0;
+            final bool isAlmostFull =
+                !isFull &&
+                _reachesParkingLimit(
+                  capacity: safeCapacity,
+                  occupied: safeOccupied,
+                  available: available,
+                  limitSetting: fullParkingLimit,
+                );
+
+            final badgeColor = isFull
+                ? const Color(0xFFEF4444)
+                : isAlmostFull
                 ? const Color(0xFFF59E0B)
                 : const Color(0xFF10B981);
 
-        final badgeText = isFull
-            ? 'Penuh'
-            : isAlmostFull
+            final badgeText = isFull
+                ? 'Penuh'
+                : isAlmostFull
                 ? 'Hampir Penuh'
                 : 'Tersedia';
 
-        return Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: const Color(0xFFE5EDF6)),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF0C223E).withValues(alpha: 0.08),
-                blurRadius: 16,
-                offset: const Offset(0, 6),
+            return Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(18),
+                border: Border.all(color: const Color(0xFFE5EDF6)),
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFF0C223E).withValues(alpha: 0.08),
+                    blurRadius: 16,
+                    offset: const Offset(0, 6),
+                  ),
+                ],
               ),
-            ],
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Header Kartu: Ikon Gedung + Nama Lokasi
-              Row(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(5),
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF1258C7).withValues(alpha: 0.10),
-                      borderRadius: BorderRadius.circular(8),
-                    ),
-                    child: const Icon(
-                      Icons.apartment_rounded,
-                      size: 16,
-                      color: Color(0xFF1258C7),
+                  // Header Kartu: Ikon Gedung + Nama Lokasi
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(5),
+                        decoration: BoxDecoration(
+                          color: const Color(
+                            0xFF1258C7,
+                          ).withValues(alpha: 0.10),
+                          borderRadius: BorderRadius.circular(8),
+                        ),
+                        child: const Icon(
+                          Icons.apartment_rounded,
+                          size: 16,
+                          color: Color(0xFF1258C7),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w700,
+                            color: const Color(0xFF0C223E),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+
+                  // Angka Rasio Slot Besar: 95 / 100
+                  RichText(
+                    text: TextSpan(
+                      children: [
+                        TextSpan(
+                          text: '$available',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 24,
+                            fontWeight: FontWeight.w800,
+                            color: const Color(0xFF0C223E),
+                          ),
+                        ),
+                        TextSpan(
+                          text: ' / $safeCapacity',
+                          style: GoogleFonts.plusJakartaSans(
+                            fontSize: 14,
+                            fontWeight: FontWeight.w600,
+                            color: const Color(0xFF0C223E),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                  const SizedBox(width: 8),
-                  Expanded(
+                  const SizedBox(height: 8),
+
+                  // LinearProgressIndicator
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(6),
+                    child: LinearProgressIndicator(
+                      value: ratio.clamp(0.0, 1.0),
+                      minHeight: 5,
+                      backgroundColor: const Color(0xFFE2E8F0),
+                      valueColor: AlwaysStoppedAnimation<Color>(badgeColor),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+
+                  // Badge Status (Tersedia / Hampir Penuh / Penuh)
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: badgeColor.withValues(alpha: 0.12),
+                      borderRadius: BorderRadius.circular(8),
+                    ),
                     child: Text(
-                      name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
+                      badgeText,
                       style: GoogleFonts.plusJakartaSans(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w700,
-                        color: const Color(0xFF0C223E),
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w600,
+                        color: badgeColor,
                       ),
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 12),
-
-              // Angka Rasio Slot Besar: 95 / 100
-              RichText(
-                text: TextSpan(
-                  children: [
-                    TextSpan(
-                      text: '$available',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
-                        color: const Color(0xFF0C223E),
-                      ),
-                    ),
-                    TextSpan(
-                      text: ' / $safeCapacity',
-                      style: GoogleFonts.plusJakartaSans(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w600,
-                        color: const Color(0xFF0C223E),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 8),
-
-              // LinearProgressIndicator Berwarna Hijau
-              ClipRRect(
-                borderRadius: BorderRadius.circular(6),
-                child: LinearProgressIndicator(
-                  value: ratio.clamp(0.0, 1.0),
-                  minHeight: 5,
-                  backgroundColor: const Color(0xFFE2E8F0),
-                  valueColor: AlwaysStoppedAnimation<Color>(badgeColor),
-                ),
-              ),
-              const SizedBox(height: 10),
-
-              // Badge Status (Tersedia / Penuh)
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                decoration: BoxDecoration(
-                  color: badgeColor.withValues(alpha: 0.12),
-                  borderRadius: BorderRadius.circular(8),
-                ),
-                child: Text(
-                  badgeText,
-                  style: GoogleFonts.plusJakartaSans(
-                    fontSize: 10.5,
-                    fontWeight: FontWeight.w600,
-                    color: badgeColor,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            );
+          },
         );
       },
     );
@@ -700,7 +869,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
       return const SizedBox.shrink();
     }
 
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+    return StreamBuilder(
       stream: _db
           .collection('parking_transactions')
           .where('userId', isEqualTo: user.uid)
@@ -779,7 +948,7 @@ class _ClientDashboardPageState extends State<ClientDashboardPage> {
         }
 
         // Urutkan transaksi terbaru
-        final sortedDocs = List<QueryDocumentSnapshot<Map<String, dynamic>>>.from(docs);
+        final sortedDocs = List.of(docs);
         sortedDocs.sort((a, b) {
           final aTime = a.data()['entryTime'];
           final bTime = b.data()['entryTime'];
