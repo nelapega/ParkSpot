@@ -10,6 +10,8 @@ import 'package:file_saver/file_saver.dart';
 import 'admin_capacity_settings.dart';
 import '../theme/app_theme.dart';
 import '../widgets/confirm_logout_dialog.dart';
+import '../services/auth_service.dart';
+import 'welcome_page.dart';
 
 class AdminSettingsPage extends StatefulWidget {
   const AdminSettingsPage({super.key});
@@ -85,8 +87,9 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
         });
       }
 
-      final refreshedSnapshot =
-          snapshot.exists ? snapshot : await _settingsRef.get();
+      final refreshedSnapshot = snapshot.exists
+          ? snapshot
+          : await _settingsRef.get();
 
       final data = refreshedSnapshot.data() ?? {};
 
@@ -157,17 +160,20 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
     if (!confirm) return;
 
     try {
-      await FirebaseAuth.instance.signOut();
+      await AuthService().logout();
 
       if (!mounted) return;
 
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const WelcomePage()),
+        (route) => false,
+      );
     } catch (e) {
       if (!mounted) return;
 
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Gagal keluar: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Gagal keluar: $e')));
     }
   }
 
@@ -472,9 +478,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(999),
-                          border: Border.all(
-                            color: const Color(0xFFDCE6F5),
-                          ),
+                          border: Border.all(color: const Color(0xFFDCE6F5)),
                         ),
                         child: DropdownButtonHideUnderline(
                           child: DropdownButton<String>(
@@ -617,10 +621,7 @@ class _AdminSettingsPageState extends State<AdminSettingsPage> {
               ),
               style: OutlinedButton.styleFrom(
                 backgroundColor: const Color(0xFFFEE2E2),
-                side: const BorderSide(
-                  color: Color(0xFFFECACA),
-                  width: 1.2,
-                ),
+                side: const BorderSide(color: Color(0xFFFECACA), width: 1.2),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(14),
                 ),

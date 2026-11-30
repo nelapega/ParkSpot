@@ -660,7 +660,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                             horizontal: 10,
                                           ),
                                           child: Text(
-                                            'atau isi manual',
+                                            'atau buat password baru',
                                             style: GoogleFonts.plusJakartaSans(
                                               fontSize: 11.5,
                                               color: const Color(0xFF94A3B8),
@@ -887,7 +887,7 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                     const SizedBox(height: 16),
 
                                     // Password
-                                    _buildFieldLabel('Password'),
+                                    _buildFieldLabel('Password Akun ParkSpot'),
                                     TextFormField(
                                       controller: _passwordController,
                                       obscureText: _hidePassword,
@@ -896,7 +896,8 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                         color: const Color(0xFF0C223E),
                                       ),
                                       decoration: _inputDecoration(
-                                        hintText: 'Minimal 6 karakter',
+                                        hintText:
+                                            'Buat password baru (min. 6 karakter)',
                                         prefixIcon: Icons.lock_outline_rounded,
                                         suffixIcon: IconButton(
                                           onPressed: _isLoading
@@ -925,6 +926,32 @@ class _ClientRegisterPageState extends State<ClientRegisterPage> {
                                         }
                                         return null;
                                       },
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Row(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        const Padding(
+                                          padding: EdgeInsets.only(top: 1.5),
+                                          child: Icon(
+                                            Icons.info_outline_rounded,
+                                            size: 14,
+                                            color: Color(0xFF64748B),
+                                          ),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Expanded(
+                                          child: Text(
+                                            'Buat password baru khusus untuk aplikasi ParkSpot.',
+                                            style: GoogleFonts.plusJakartaSans(
+                                              fontSize: 11.5,
+                                              color: const Color(0xFF64748B),
+                                              height: 1.35,
+                                            ),
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                   const SizedBox(height: 26),

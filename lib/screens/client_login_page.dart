@@ -249,7 +249,8 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
         case 'invalid-credential':
         case 'wrong-password':
         case 'user-not-found':
-          message = 'Email atau password salah.';
+          message =
+              'Email atau password salah. Jika mendaftar lewat Google, tekan tombol "Masuk dengan Google';
           break;
         case 'invalid-email':
           message = 'Format email tidak valid.';
@@ -733,7 +734,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                   ),
                                   const SizedBox(height: 4),
                                   Text(
-                                    'Silakan lengkapi data login kamu di bawah ini.',
+                                    'Masuk dengan email & password ParkSpot, atau pilih akun Google kamu.',
                                     style: GoogleFonts.plusJakartaSans(
                                       fontSize: 12,
                                       color: const Color(0xFF6B7280),
@@ -770,7 +771,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                   const SizedBox(height: 18),
 
                                   // Field: Password
-                                  _buildFieldLabel('Password'),
+                                  _buildFieldLabel('Password ParkSpot'),
                                   TextFormField(
                                     controller: _passwordController,
                                     obscureText: _hidePassword,
@@ -779,7 +780,7 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                       color: const Color(0xFF0C223E),
                                     ),
                                     decoration: _inputDecoration(
-                                      hintText: 'Masukkan password',
+                                      hintText: 'Masukkan password Parkspot',
                                       prefixIcon: Icons.lock_outline_rounded,
                                       suffixIcon: IconButton(
                                         onPressed: () {
@@ -1002,6 +1003,18 @@ class _ClientLoginPageState extends State<ClientLoginPage> {
                                             30,
                                           ),
                                         ),
+                                      ),
+                                    ),
+                                  ),
+                                  const SizedBox(height: 10),
+                                  Center(
+                                    child: Text(
+                                      'Daftar pakai Google? Langsung tekan tombol di atas tanpa perlu isi password.',
+                                      textAlign: TextAlign.center,
+                                      style: GoogleFonts.plusJakartaSans(
+                                        fontSize: 11.5,
+                                        color: const Color(0xFF64748B),
+                                        height: 1.35,
                                       ),
                                     ),
                                   ),

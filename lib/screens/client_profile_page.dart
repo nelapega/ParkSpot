@@ -10,6 +10,7 @@ import '../widgets/soft_ui.dart';
 import '../widgets/confirm_logout_dialog.dart';
 import '../services/auth_service.dart';
 import '../services/stnk_storage_service.dart';
+import 'welcome_page.dart';
 
 class ClientProfilePage extends StatefulWidget {
   const ClientProfilePage({super.key});
@@ -162,7 +163,10 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
 
       if (!mounted) return;
 
-      Navigator.of(context).popUntil((route) => route.isFirst);
+      Navigator.of(context, rootNavigator: true).pushAndRemoveUntil(
+        MaterialPageRoute(builder: (context) => const WelcomePage()),
+        (route) => false,
+      );
     } catch (e) {
       if (!mounted) return;
 
@@ -218,225 +222,228 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
                   child: Column(
                     children: [
                       Container(
-                      width: 82,
-                      height: 82,
-                      decoration: const BoxDecoration(
-                        color: Color(0xFFDCE8FD),
-                        shape: BoxShape.circle,
+                        width: 82,
+                        height: 82,
+                        decoration: const BoxDecoration(
+                          color: Color(0xFFDCE8FD),
+                          shape: BoxShape.circle,
+                        ),
+                        child: const Icon(
+                          Icons.person_rounded,
+                          size: 46,
+                          color: Color(0xFF1976D2),
+                        ),
                       ),
-                      child: const Icon(
-                        Icons.person_rounded,
-                        size: 46,
-                        color: Color(0xFF1976D2),
+                      const SizedBox(height: 12),
+                      Text(
+                        name,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 20,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.darkBlue,
+                        ),
                       ),
+                      const SizedBox(height: 4),
+                      Text(
+                        plate.isNotEmpty && plate != '-'
+                            ? '$category • $plate'
+                            : category,
+                        textAlign: TextAlign.center,
+                        style: const TextStyle(
+                          fontSize: 13,
+                          color: AppTheme.muted,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+
+                const SizedBox(height: 24),
+
+                // ── Kartu 1: Informasi Akun
+                _sectionTitle('Informasi Akun'),
+                const SizedBox(height: 10),
+                _groupedCard(
+                  children: [
+                    _groupedItem(
+                      icon: Icons.person_outline_rounded,
+                      label: 'Nama Lengkap',
+                      value: name,
                     ),
-                    const SizedBox(height: 12),
-                    Text(
-                      name,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 20,
-                        fontWeight: FontWeight.w700,
-                        color: AppTheme.darkBlue,
-                      ),
+                    const _CardDivider(),
+                    _groupedItem(
+                      icon: Icons.mail_outline_rounded,
+                      label: 'Email',
+                      value: email,
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      plate.isNotEmpty && plate != '-'
-                          ? '$category • $plate'
-                          : category,
-                      textAlign: TextAlign.center,
-                      style: const TextStyle(
-                        fontSize: 13,
-                        color: AppTheme.muted,
-                        fontWeight: FontWeight.w500,
-                      ),
+                    const _CardDivider(),
+                    _groupedItem(
+                      icon: Icons.school_outlined,
+                      label: 'Kategori Pengguna',
+                      value: category,
                     ),
                   ],
                 ),
-              ),
 
-              const SizedBox(height: 24),
+                const SizedBox(height: 20),
 
-              // ── Kartu 1: Informasi Akun
-              _sectionTitle('Informasi Akun'),
-              const SizedBox(height: 10),
-              _groupedCard(
-                children: [
-                  _groupedItem(
-                    icon: Icons.person_outline_rounded,
-                    label: 'Nama Lengkap',
-                    value: name,
-                  ),
-                  const _CardDivider(),
-                  _groupedItem(
-                    icon: Icons.mail_outline_rounded,
-                    label: 'Email',
-                    value: email,
-                  ),
-                  const _CardDivider(),
-                  _groupedItem(
-                    icon: Icons.school_outlined,
-                    label: 'Kategori Pengguna',
-                    value: category,
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 20),
-
-              // ── Kartu 2: Kendaraan & STNK
-              _sectionTitle('Kendaraan & STNK'),
-              const SizedBox(height: 10),
-              _groupedCard(
-                children: [
-                  _groupedItem(
-                    icon: Icons.two_wheeler_rounded,
-                    label: 'Nomor Kendaraan',
-                    value: plate,
-                  ),
-                  const SizedBox(height: 14),
-                  SizedBox(
-                    width: double.infinity,
-                    height: 44,
-                    child: OutlinedButton.icon(
-                      onPressed: _loadingStnk
-                          ? null
-                          : () => _toggleStnk(stnkPath),
-                      icon: _loadingStnk
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Color(0xFF1976D2),
+                // ── Kartu 2: Kendaraan & STNK
+                _sectionTitle('Kendaraan & STNK'),
+                const SizedBox(height: 10),
+                _groupedCard(
+                  children: [
+                    _groupedItem(
+                      icon: Icons.two_wheeler_rounded,
+                      label: 'Nomor Kendaraan',
+                      value: plate,
+                    ),
+                    const SizedBox(height: 14),
+                    SizedBox(
+                      width: double.infinity,
+                      height: 44,
+                      child: OutlinedButton.icon(
+                        onPressed: _loadingStnk
+                            ? null
+                            : () => _toggleStnk(stnkPath),
+                        icon: _loadingStnk
+                            ? const SizedBox(
+                                width: 16,
+                                height: 16,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  color: Color(0xFF1976D2),
+                                ),
+                              )
+                            : Icon(
+                                _showStnk
+                                    ? Icons.visibility_off_outlined
+                                    : Icons.visibility_outlined,
+                                size: 18,
+                              ),
+                        label: Text(
+                          _loadingStnk
+                              ? 'Memuat foto...'
+                              : _showStnk
+                              ? 'Sembunyikan Foto STNK'
+                              : 'Lihat Foto STNK',
+                          style: const TextStyle(
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: const Color(0xFF1976D2),
+                          side: const BorderSide(
+                            color: Color(0xFF1976D2),
+                            width: 1.2,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                    ),
+                    AnimatedSize(
+                      duration: const Duration(milliseconds: 320),
+                      curve: Curves.easeOutCubic,
+                      child: _showStnk && _stnkUrl != null
+                          ? Padding(
+                              padding: const EdgeInsets.only(top: 14),
+                              child: ClipRRect(
+                                borderRadius: BorderRadius.circular(12),
+                                child: Image.network(
+                                  _stnkUrl!,
+                                  width: double.infinity,
+                                  fit: BoxFit.contain,
+                                  loadingBuilder: (context, child, progress) {
+                                    if (progress == null) return child;
+                                    return const SizedBox(
+                                      height: 180,
+                                      child: Center(
+                                        child: CircularProgressIndicator(),
+                                      ),
+                                    );
+                                  },
+                                  errorBuilder: (context, error, stack) {
+                                    return Container(
+                                      height: 160,
+                                      alignment: Alignment.center,
+                                      color: const Color(0xFFF1F5FA),
+                                      child: const Text(
+                                        'Foto STNK gagal ditampilkan.',
+                                        style: TextStyle(color: AppTheme.muted),
+                                      ),
+                                    );
+                                  },
+                                ),
                               ),
                             )
-                          : Icon(
-                              _showStnk
-                                  ? Icons.visibility_off_outlined
-                                  : Icons.visibility_outlined,
-                              size: 18,
-                            ),
-                      label: Text(
-                        _loadingStnk
-                            ? 'Memuat foto...'
-                            : _showStnk
-                            ? 'Sembunyikan Foto STNK'
-                            : 'Lihat Foto STNK',
-                        style: const TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                      style: OutlinedButton.styleFrom(
-                        foregroundColor: const Color(0xFF1976D2),
-                        side: const BorderSide(
-                          color: Color(0xFF1976D2),
-                          width: 1.2,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
+                          : const SizedBox.shrink(),
+                    ),
+                  ],
+                ),
+
+                const SizedBox(height: 22),
+
+                // ── Tombol Edit Profil (Biru Solid)
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton.icon(
+                    onPressed: () => _openEditPage(profile),
+                    icon: const Icon(Icons.edit_rounded, size: 18),
+                    label: const Text(
+                      'Edit Profil',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
                       ),
                     ),
-                  ),
-                  AnimatedSize(
-                    duration: const Duration(milliseconds: 320),
-                    curve: Curves.easeOutCubic,
-                    child: _showStnk && _stnkUrl != null
-                        ? Padding(
-                            padding: const EdgeInsets.only(top: 14),
-                            child: ClipRRect(
-                              borderRadius: BorderRadius.circular(12),
-                              child: Image.network(
-                                _stnkUrl!,
-                                width: double.infinity,
-                                fit: BoxFit.contain,
-                                loadingBuilder: (context, child, progress) {
-                                  if (progress == null) return child;
-                                  return const SizedBox(
-                                    height: 180,
-                                    child: Center(
-                                      child: CircularProgressIndicator(),
-                                    ),
-                                  );
-                                },
-                                errorBuilder: (context, error, stack) {
-                                  return Container(
-                                    height: 160,
-                                    alignment: Alignment.center,
-                                    color: const Color(0xFFF1F5FA),
-                                    child: const Text(
-                                      'Foto STNK gagal ditampilkan.',
-                                      style: TextStyle(color: AppTheme.muted),
-                                    ),
-                                  );
-                                },
-                              ),
-                            ),
-                          )
-                        : const SizedBox.shrink(),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 22),
-
-              // ── Tombol Edit Profil (Biru Solid)
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton.icon(
-                  onPressed: () => _openEditPage(profile),
-                  icon: const Icon(Icons.edit_rounded, size: 18),
-                  label: const Text(
-                    'Edit Profil',
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF1258C7),
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFF1258C7),
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
-              ),
 
-              const SizedBox(height: 10),
+                const SizedBox(height: 10),
 
-              // ── Tombol Keluar Akun (Merah Lembut)
-              SizedBox(
-                width: double.infinity,
-                height: 48,
-                child: FilledButton.icon(
-                  onPressed: _showLogoutDialog,
-                  icon: const Icon(
-                    Icons.logout_rounded,
-                    size: 18,
-                    color: Color(0xFFDC2626),
-                  ),
-                  label: const Text(
-                    'Keluar Akun',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
+                // ── Tombol Keluar Akun (Merah Lembut)
+                SizedBox(
+                  width: double.infinity,
+                  height: 48,
+                  child: FilledButton.icon(
+                    onPressed: _showLogoutDialog,
+                    icon: const Icon(
+                      Icons.logout_rounded,
+                      size: 18,
                       color: Color(0xFFDC2626),
                     ),
-                  ),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFFEE2E2),
-                    elevation: 0,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
+                    label: const Text(
+                      'Keluar Akun',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w700,
+                        color: Color(0xFFDC2626),
+                      ),
+                    ),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFFEE2E2),
+                      elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(14),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
-        ),
         );
       },
     );
@@ -529,41 +536,41 @@ class _ClientProfilePageState extends State<ClientProfilePage> {
               children: const [
                 SoftShimmer(
                   width: 82,
-                height: 82,
-                borderRadius: BorderRadius.all(Radius.circular(41)),
-              ),
-              SizedBox(height: 14),
-              SoftShimmer(width: 160, height: 18),
-              SizedBox(height: 8),
-              SoftShimmer(width: 110, height: 12),
-            ],
+                  height: 82,
+                  borderRadius: BorderRadius.all(Radius.circular(41)),
+                ),
+                SizedBox(height: 14),
+                SoftShimmer(width: 160, height: 18),
+                SizedBox(height: 8),
+                SoftShimmer(width: 110, height: 12),
+              ],
+            ),
           ),
-        ),
-        const SizedBox(height: 24),
-        const SoftShimmer(width: 120, height: 16),
-        const SizedBox(height: 10),
-        const SoftShimmer(
-          height: 150,
-          borderRadius: BorderRadius.all(Radius.circular(18)),
-        ),
-        const SizedBox(height: 20),
-        const SoftShimmer(width: 130, height: 16),
-        const SizedBox(height: 10),
-        const SoftShimmer(
-          height: 120,
-          borderRadius: BorderRadius.all(Radius.circular(18)),
-        ),
-        const SizedBox(height: 22),
-        const SoftShimmer(
-          height: 48,
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-        ),
-        const SizedBox(height: 10),
-        const SoftShimmer(
-          height: 48,
-          borderRadius: BorderRadius.all(Radius.circular(14)),
-        ),
-      ],
+          const SizedBox(height: 24),
+          const SoftShimmer(width: 120, height: 16),
+          const SizedBox(height: 10),
+          const SoftShimmer(
+            height: 150,
+            borderRadius: BorderRadius.all(Radius.circular(18)),
+          ),
+          const SizedBox(height: 20),
+          const SoftShimmer(width: 130, height: 16),
+          const SizedBox(height: 10),
+          const SoftShimmer(
+            height: 120,
+            borderRadius: BorderRadius.all(Radius.circular(18)),
+          ),
+          const SizedBox(height: 22),
+          const SoftShimmer(
+            height: 48,
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+          const SizedBox(height: 10),
+          const SoftShimmer(
+            height: 48,
+            borderRadius: BorderRadius.all(Radius.circular(14)),
+          ),
+        ],
       ),
     );
   }
@@ -772,9 +779,9 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
     final user = FirebaseAuth.instance.currentUser;
 
     if (user == null) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Silakan login kembali.')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Silakan login kembali.')));
       return;
     }
 
@@ -782,14 +789,17 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
 
     try {
       final uid = user.uid;
-      final documentRef =
-          FirebaseFirestore.instance.collection('users').doc(uid);
+      final documentRef = FirebaseFirestore.instance
+          .collection('users')
+          .doc(uid);
 
       // Upload foto baru jika pengguna memilihnya.
       String? newPhotoPath;
       if (_newStnkImage != null) {
-        newPhotoPath =
-            await _stnkService.uploadStnk(_newStnkImage!, userId: uid);
+        newPhotoPath = await _stnkService.uploadStnk(
+          _newStnkImage!,
+          userId: uid,
+        );
       }
 
       final updates = <String, dynamic>{
@@ -848,8 +858,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content:
-              Text('Gagal memperbarui profil: ${e.message ?? e.code}'),
+          content: Text('Gagal memperbarui profil: ${e.message ?? e.code}'),
         ),
       );
     } catch (e) {
@@ -878,10 +887,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
         centerTitle: false,
         titleSpacing: 0,
         leading: IconButton(
-          icon: const Icon(
-            Icons.arrow_back_rounded,
-            color: AppTheme.darkBlue,
-          ),
+          icon: const Icon(Icons.arrow_back_rounded, color: AppTheme.darkBlue),
           onPressed: () => Navigator.pop(context),
         ),
         title: const Text(
@@ -950,8 +956,9 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                         validator: (value) {
                           final email = value?.trim() ?? '';
                           if (email.isEmpty) return 'Email wajib diisi.';
-                          if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$')
-                              .hasMatch(email)) {
+                          if (!RegExp(
+                            r'^[^@\s]+@[^@\s]+\.[^@\s]+$',
+                          ).hasMatch(email)) {
                             return 'Format email tidak valid.';
                           }
                           return null;
@@ -1000,8 +1007,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(
-                              crossAxisAlignment:
-                                  CrossAxisAlignment.start,
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 const Text(
                                   'Kategori Pengguna',
@@ -1012,9 +1018,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                                 ),
                                 const SizedBox(height: 2),
                                 Text(
-                                  widget.profile['category']
-                                          ?.toString() ??
-                                      '-',
+                                  widget.profile['category']?.toString() ?? '-',
                                   style: const TextStyle(
                                     fontSize: 13.5,
                                     fontWeight: FontWeight.w600,
@@ -1025,8 +1029,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                             ),
                           ),
                           Column(
-                            crossAxisAlignment:
-                                CrossAxisAlignment.end,
+                            crossAxisAlignment: CrossAxisAlignment.end,
                             children: const [
                               Icon(
                                 Icons.lock_outline_rounded,
@@ -1063,8 +1066,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                       child: TextFormField(
                         controller: _plateController,
                         enabled: !_isSaving,
-                        textCapitalization:
-                            TextCapitalization.characters,
+                        textCapitalization: TextCapitalization.characters,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
@@ -1115,8 +1117,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                           children: [
                             if (_newStnkBytes != null)
                               ClipRRect(
-                                borderRadius:
-                                    BorderRadius.circular(10),
+                                borderRadius: BorderRadius.circular(10),
                                 child: Image.memory(
                                   _newStnkBytes!,
                                   height: 160,
@@ -1130,8 +1131,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                                 height: 44,
                                 decoration: BoxDecoration(
                                   color: const Color(0xFFF1F5F9),
-                                  borderRadius:
-                                      BorderRadius.circular(10),
+                                  borderRadius: BorderRadius.circular(10),
                                 ),
                                 child: const Icon(
                                   Icons.file_present_outlined,
@@ -1141,8 +1141,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                               ),
                             const SizedBox(height: 10),
                             Text(
-                              _newStnkImage?.name ??
-                                  'Belum ada foto STNK baru',
+                              _newStnkImage?.name ?? 'Belum ada foto STNK baru',
                               textAlign: TextAlign.center,
                               style: const TextStyle(
                                 color: AppTheme.muted,
@@ -1151,8 +1150,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                             ),
                             const SizedBox(height: 10),
                             OutlinedButton.icon(
-                              onPressed:
-                                  _isSaving ? null : _pickNewStnk,
+                              onPressed: _isSaving ? null : _pickNewStnk,
                               icon: const Icon(
                                 Icons.file_upload_outlined,
                                 size: 16,
@@ -1167,15 +1165,13 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
                                 ),
                               ),
                               style: OutlinedButton.styleFrom(
-                                foregroundColor:
-                                    const Color(0xFF1976D2),
+                                foregroundColor: const Color(0xFF1976D2),
                                 side: const BorderSide(
                                   color: Color(0xFF1976D2),
                                   width: 1.2,
                                 ),
                                 shape: RoundedRectangleBorder(
-                                  borderRadius:
-                                      BorderRadius.circular(20),
+                                  borderRadius: BorderRadius.circular(20),
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 16,
@@ -1334,10 +1330,7 @@ class _ClientProfileEditPageState extends State<ClientProfileEditPage> {
             children: [
               Text(
                 label,
-                style: const TextStyle(
-                  fontSize: 11.5,
-                  color: AppTheme.muted,
-                ),
+                style: const TextStyle(fontSize: 11.5, color: AppTheme.muted),
               ),
               child,
             ],
